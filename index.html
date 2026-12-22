@@ -1549,6 +1549,14 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
       function instantLocalReply(prompt) {
         const q = prompt.toLowerCase().trim();
 
+        // 0. Identity & Greetings
+        if (/^(hi|hello|hey|hii|namaste)\b/.test(q)) {
+          return 'Hey! I am CampusAI, your built-in CampusPulse assistant. Ask me about your attendance, CGPA, ATS resume, or any study doubt!';
+        }
+        if (q.includes('your name') || q.includes('who are you') || q.includes('your nae')) {
+          return 'I am CampusAI — the built-in AI study and website assistant for CampusPulse! Ask me anything about your subjects, exams, coding, or how to use this site.';
+        }
+
         // 1. Live inspection of user's website state
         if (q.includes('danger') || q.includes('my attendance') || q.includes('status') || q.includes('which subject')) {
           const danger = state.subjects.filter((s) => calcAttendanceStats(s.attended, s.total, state.targetAttendance).status === 'danger');
@@ -1571,7 +1579,7 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
           const cgpa = document.getElementById('cgpaDisplay').textContent;
           return `Your current SGPA is ${sgpa} and projected CGPA is ${cgpa}.\nFormula: SGPA = Sum(Credits × Grade Points) / Total Credits. Adjust Dream CGPA in the CGPA Planner tab to simulate next semester's exact target.`;
         }
-        if (q.includes('ats') || q.includes('resume') || q.includes('roast')) {
+        if (/\bats\b/.test(q) || q.includes('resume') || q.includes('roast')) {
           const score = document.getElementById('atsScoreValue').textContent;
           return `Current ATS Score on screen: ${score}/100.\nTo hit 90+:\n1. Start bullets with ownership verbs (Engineered, Built, Optimized).\n2. Quantify impact (%, latency, users).\n3. Match exact keywords from the Job Description.\n4. Try Brutal Roast Mode in the ATS tab for instant callouts!`;
         }
