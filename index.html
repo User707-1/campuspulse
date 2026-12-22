@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPulse — Student Productivity, Bunk Planner, CGPA, ATS Resume & AI Study Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .flashcard-scene { perspective: 1000px; }
+    .flashcard-inner {
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flashcard-inner.is-flipped { transform: rotateY(180deg); }
+    .flashcard-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-back { transform: rotateY(180deg); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeSlideUp 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">Campus<span class="text-indigo-600 dark:text-indigo-400">Pulse</span></span>
+          <span class="hidden sm:inline-block ml-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Zero Login</span>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav id="desktopNav" class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl" aria-label="Main navigation">
+        <button data-tab="attendance" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="calendar-check" class="w-4 h-4"></i> Attendance
+        </button>
+        <button data-tab="cgpa" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="calculator" class="w-4 h-4"></i> CGPA Planner
+        </button>
+        <button data-tab="resume" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="file-search" class="w-4 h-4"></i> ATS Roaster
+        </button>
+        <button data-tab="study" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> Notes to Quiz
+        </button>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2">
+        <button id="openAiTopBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+          <i data-lucide="bot" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Ask AI</span>
+        </button>
+        <button id="themeToggleBtn" aria-label="Toggle dark mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Horizontal Tabs -->
+    <div class="md:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 overflow-x-auto no-scrollbar flex items-center gap-1.5 bg-white dark:bg-slate-900">
+      <button data-tab="attendance" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+        <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> Attendance
+      </button>
+      <button data-tab="cgpa" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+        <i data-lucide="calculator" class="w-3.5 h-3.5"></i> CGPA
+      </button>
+      <button data-tab="resume" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+        <i data-lucide="file-search" class="w-3.5 h-3.5"></i> ATS Roaster
+      </button>
+      <button data-tab="study" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Notes to Quiz
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 pb-24">
+
+    <!-- ==================== TAB 1: ATTENDANCE & SAFE BUNK ==================== -->
+    <section id="tab-attendance" class="tab-panel space-y-6 animate-fade-up">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Attendance &amp; Safe Bunk Tracker</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Track classes locally in your browser. Know exactly how many lectures you can safely bunk or must attend.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5">
+            <label for="targetAttendanceInput" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Target:</label>
+            <input id="targetAttendanceInput" type="number" min="50" max="99" value="75" class="w-12 text-sm font-bold text-indigo-600 dark:text-indigo-400 bg-transparent focus:outline-none text-center" />
+            <span class="text-xs font-bold text-slate-400">%</span>
+          </div>
+          <button id="shareBunkBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="share-2" class="w-4 h-4"></i> Share Bunk Card
+          </button>
+          <button id="openAddSubjectBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Subject
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Overall Attendance</p>
+          <p id="kpiOverallPct" class="text-2xl sm:text-3xl font-extrabold mt-1 text-indigo-600 dark:text-indigo-400">0%</p>
+          <p id="kpiOverallClasses" class="text-xs text-slate-500 mt-1">0 / 0 classes</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Safe Subjects</p>
+          <p id="kpiSafeCount" class="text-2xl sm:text-3xl font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">0</p>
+          <p class="text-xs text-slate-500 mt-1">Above target threshold</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Danger Zone</p>
+          <p id="kpiDangerCount" class="text-2xl sm:text-3xl font-extrabold mt-1 text-rose-600 dark:text-rose-400">0</p>
+          <p class="text-xs text-slate-500 mt-1">Need immediate classes</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Safe Bunks</p>
+          <p id="kpiTotalBunks" class="text-2xl sm:text-3xl font-extrabold mt-1 text-amber-600 dark:text-amber-400">0</p>
+          <p class="text-xs text-slate-500 mt-1">Across safe subjects</p>
+        </div>
+      </div>
+
+      <!-- Subjects Grid + Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-3" id="subjectsList"></div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="font-bold text-base">Subject Breakdown</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Live percentage vs. your target line</p>
+            <div class="relative h-64 mt-4">
+              <canvas id="attendanceChart"></canvas>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+            <span>Auto-saved locally</span>
+            <button id="resetAttendanceDemoBtn" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Reset Demo Data</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CGPA & TARGET GRADE PLANNER ==================== -->
+    <section id="tab-cgpa" class="tab-panel hidden space-y-6 animate-fade-up">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">SGPA &amp; Target CGPA Planner</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">10-point university grading calculator with semester-ahead target simulation.</p>
+        </div>
+        <button id="addCourseBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5 self-start sm:self-auto">
+          <i data-lucide="plus" class="w-4 h-4"></i> Add Course
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Course Table -->
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-bold text-base">Current Semester Courses</h2>
+            <span id="totalSemCreditsBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">0 Credits</span>
+          </div>
+          <div id="coursesContainer" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Results + Target Simulator -->
+        <div class="space-y-4">
+          <div class="bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-2xl p-5 shadow-md">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-xs uppercase tracking-wider font-semibold text-indigo-100">Current Semester SGPA</p>
+                <p id="sgpaDisplay" class="text-4xl font-extrabold mt-1">0.00</p>
+              </div>
+              <div class="text-right">
+                <p class="text-xs uppercase tracking-wider font-semibold text-indigo-100">Projected CGPA</p>
+                <p id="cgpaDisplay" class="text-2xl font-bold mt-1">0.00</p>
+              </div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-white/20 grid grid-cols-2 gap-3">
+              <div>
+                <label for="prevCgpaInput" class="block text-[11px] font-medium text-indigo-100">Previous CGPA</label>
+                <input id="prevCgpaInput" type="number" step="0.01" min="0" max="10" value="8.20" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-white/15 border border-white/25 text-white text-sm font-semibold placeholder-indigo-200 focus:outline-none focus:ring-2 focus:ring-white/50" />
+              </div>
+              <div>
+                <label for="prevCreditsInput" class="block text-[11px] font-medium text-indigo-100">Prev. Credits</label>
+                <input id="prevCreditsInput" type="number" step="1" min="0" max="300" value="40" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-white/15 border border-white/25 text-white text-sm font-semibold placeholder-indigo-200 focus:outline-none focus:ring-2 focus:ring-white/50" />
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="target" class="w-4 h-4 text-emerald-600"></i>
+              <h2 class="font-bold text-base">Target CGPA Simulator</h2>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="targetCgpaInput" class="block text-xs font-medium text-slate-500 dark:text-slate-400">Dream CGPA</label>
+                <input id="targetCgpaInput" type="number" step="0.05" min="1" max="10" value="8.60" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="nextSemCreditsInput" class="block text-xs font-medium text-slate-500 dark:text-slate-400">Next Sem Credits</label>
+                <input id="nextSemCreditsInput" type="number" step="1" min="1" max="40" value="22" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+            <div id="targetCgpaResult" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ATS RESUME ROASTER & FIXER ==================== -->
+    <section id="tab-resume" class="tab-panel hidden space-y-6 animate-fade-up">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">ATS Resume Analyzer &amp; Roaster</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Instant ATS score, missing JD keywords, and bullet rewrites. Switch to Brutal Roast Mode if you dare.</p>
+        </div>
+        <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start sm:self-auto">
+          <button id="modeProBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300">Professional Mode</button>
+          <button id="modeRoastBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">🔥 Brutal Roast</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Input Column -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="resumeTextInput" class="font-bold text-sm">Your Resume Text</label>
+            <div class="flex items-center gap-2">
+              <button id="loadSampleResumeBtn" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Load Sample</button>
+              <label for="resumeFileInput" class="cursor-pointer text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Upload .txt/.md</label>
+              <input id="resumeFileInput" type="file" accept=".txt,.md" class="hidden" />
+            </div>
+          </div>
+          <textarea id="resumeTextInput" rows="9" placeholder="Paste your resume text here (Education, Projects, Experience, Skills)..." class="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+
+          <div>
+            <label for="jdTextInput" class="block font-bold text-sm mb-1.5">Target Job Description <span class="text-xs font-normal text-slate-400">(Optional — boosts keyword check)</span></label>
+            <textarea id="jdTextInput" rows="3" placeholder="Paste internship/job requirements (e.g., React, Python, SQL, REST APIs, Git)..." class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+          </div>
+
+          <button id="analyzeResumeBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="scan-search" class="w-4 h-4"></i> Analyze Resume Now
+          </button>
+        </div>
+
+        <!-- Output Column -->
+        <div id="resumeResultPanel" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="flex items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">ATS Compatibility Score</p>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span id="atsScoreValue" class="text-4xl font-extrabold text-indigo-600 dark:text-indigo-400">--</span>
+                <span class="text-sm font-semibold text-slate-400">/ 100</span>
+              </div>
+              <p id="atsVerdictTag" class="text-xs font-semibold mt-1 text-slate-600 dark:text-slate-300">Click "Analyze Resume Now" to scan</p>
+            </div>
+            <button id="copyRoastBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Result
+            </button>
+          </div>
+
+          <!-- Sub-metrics -->
+          <div id="atsBreakdownBars" class="space-y-2.5"></div>
+
+          <!-- Feedback & Rewrites -->
+          <div id="atsFeedbackList" class="space-y-2.5 text-sm"></div>
+
+          <!-- Missing Keywords -->
+          <div id="atsKeywordsBox" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">JD Keyword Match</p>
+            <div id="atsKeywordPills" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: NOTES TO QUIZ & FLASHCARDS ==================== -->
+    <section id="tab-study" class="tab-panel hidden space-y-6 animate-fade-up">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Notes-to-Quiz &amp; Revision Studio</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Paste any lecture notes or pick a topic to generate a cheat sheet, flip flashcards, and an instant MCQ quiz.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button data-sample-note="dsa" class="sample-note-btn px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-indigo-500 transition">DSA: Big-O</button>
+          <button data-sample-note="os" class="sample-note-btn px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-indigo-500 transition">OS: Deadlocks</button>
+          <button data-sample-note="physics" class="sample-note-btn px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-indigo-500 transition">Physics: Thermo</button>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+        <label for="studyNotesInput" class="block font-bold text-sm">Lecture Notes / Topic Text</label>
+        <textarea id="studyNotesInput" rows="5" placeholder="Paste your notes here (use 'Term: definition' or clear sentences for best flashcards and quizzes)..." class="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+            <button data-study-view="cheatsheet" class="study-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300">Cheat Sheet</button>
+            <button data-study-view="flashcards" class="study-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">Flashcards</button>
+            <button data-study-view="quiz" class="study-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">MCQ Quiz</button>
+          </div>
+          <button id="generateStudyPackBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="wand-2" class="w-4 h-4"></i> Generate Revision Pack
+          </button>
+        </div>
+      </div>
+
+      <!-- Study Output Views -->
+      <div id="studyView-cheatsheet" class="study-view bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-base">5-Minute High-Yield Cheat Sheet</h2>
+          <button id="copyCheatSheetBtn" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Notes</button>
+        </div>
+        <ul id="cheatSheetList" class="space-y-2 text-sm text-slate-700 dark:text-slate-300"></ul>
+      </div>
+
+      <div id="studyView-flashcards" class="study-view hidden space-y-4">
+        <div class="max-w-xl mx-auto">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+            <span id="flashcardCounter">Card 1 of 1</span>
+            <span id="flashcardMastery">Mastered: 0</span>
+          </div>
+          <div class="flashcard-scene h-60 cursor-pointer" id="flashcardBox">
+            <div id="flashcardInner" class="flashcard-inner relative w-full h-full">
+              <div class="flashcard-face absolute inset-0 bg-white dark:bg-slate-900 border-2 border-indigo-200 dark:border-indigo-800 rounded-2xl p-6 shadow-sm flex flex-col items-center justify-center text-center">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-500 mb-2">Question / Concept (Tap to Flip)</span>
+                <p id="flashcardFrontText" class="text-lg sm:text-xl font-bold"></p>
+              </div>
+              <div class="flashcard-face flashcard-back absolute inset-0 bg-indigo-600 text-white rounded-2xl p-6 shadow-md flex flex-col items-center justify-center text-center">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-200 mb-2">Answer / Explanation</span>
+                <p id="flashcardBackText" class="text-base sm:text-lg font-medium leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-center gap-3 mt-4">
+            <button id="prevCardBtn" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">Prev</button>
+            <button id="markMasteredBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">✓ Got It</button>
+            <button id="nextCardBtn" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="studyView-quiz" class="study-view hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div>
+            <h2 class="font-bold text-base">Practice MCQ Quiz</h2>
+            <p id="quizScoreText" class="text-xs text-slate-500">Score: 0 / 0</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="shareQuizScoreBtn" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 text-xs font-bold hover:opacity-90 transition">Share Score</button>
+            <button id="restartQuizBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition">Reset Quiz</button>
+          </div>
+        </div>
+        <div id="quizQuestionsContainer" class="space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add / Edit Subject Modal -->
+  <div id="subjectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="subjectModalTitle" class="font-bold text-lg">Add New Subject</h3>
+        <button id="closeSubjectModalBtn" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="subjectForm" class="space-y-3.5">
+        <input type="hidden" id="editSubjectId" value="" />
+        <div>
+          <label for="subNameInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Subject Name</label>
+          <input id="subNameInput" type="text" required placeholder="e.g., Data Structures & Algorithms" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="subAttendedInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Classes Attended</label>
+            <input id="subAttendedInput" type="number" min="0" required value="12" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="subTotalInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Total Classes Held</label>
+            <input id="subTotalInput" type="number" min="0" required value="15" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelSubjectModalBtn" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Save Subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Share Bunk Card Modal -->
+  <div id="bunkCardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg">Your Shareable Bunk Card</h3>
+        <button id="closeBunkModalBtn" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900">
+        <canvas id="bunkShareCanvas" width="600" height="360" class="w-full h-auto block"></canvas>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="downloadBunkPngBtn" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition flex items-center justify-center gap-1.5">
+          <i data-lucide="download" class="w-4 h-4"></i> Download PNG
+        </button>
+        <button id="copyBunkTextBtn" class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center gap-1.5">
+          <i data-lucide="copy" class="w-4 h-4"></i> Copy Text
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AI DOUBT ASSISTANT DRAWER ==================== -->
+  <button id="floatingAiBtn" aria-label="Open CampusAI Doubt Assistant" class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-lg shadow-indigo-500/30 flex items-center gap-2 transition transform hover:scale-105">
+    <i data-lucide="bot" class="w-5 h-5"></i>
+    <span>CampusAI Doubt Solver</span>
+  </button>
+
+  <aside id="aiDrawer" class="fixed bottom-5 right-5 z-50 hidden w-[calc(100vw-2.5rem)] sm:w-96 h-[540px] max-h-[82vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+    <!-- Header -->
+    <div class="px-4 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
+          <i data-lucide="bot" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-sm leading-tight">CampusAI Assistant</h3>
+          <p id="aiModeLabel" class="text-[11px] text-indigo-100">Powered by Live Gemini AI</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="clearAiChatBtn" title="Clear chat" class="p-1.5 rounded-lg hover:bg-white/20 transition"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button>
+        <button id="closeAiDrawerBtn" title="Close" class="p-1.5 rounded-lg hover:bg-white/20 transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+
+    <!-- Chat Messages -->
+    <div id="aiMessages" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm bg-slate-50/70 dark:bg-slate-950/40"></div>
+
+    <!-- Quick Chips -->
+    <div class="px-3 py-2 border-t border-slate-100 dark:border-slate-800 flex gap-1.5 overflow-x-auto no-scrollbar bg-white dark:bg-slate-900">
+      <button data-ai-prompt="Check my danger subjects" class="ai-chip shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 hover:opacity-80">Check my danger subjects</button>
+      <button data-ai-prompt="How is safe bunk calculated?" class="ai-chip shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:opacity-80">Safe bunk formula?</button>
+      <button data-ai-prompt="Explain Big-O notation simply" class="ai-chip shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:opacity-80">Explain Big-O</button>
+      <button data-ai-prompt="Tips for 90+ ATS resume score" class="ai-chip shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:opacity-80">90+ ATS tips</button>
+    </div>
+
+    <!-- Input Form -->
+    <form id="aiChatForm" class="p-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2">
+      <input id="aiChatInput" type="text" autocomplete="off" placeholder="Ask about website or any study doubt..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <button type="submit" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition shrink-0">
+        <i data-lucide="send" class="w-4 h-4"></i>
+      </button>
+    </form>
+  </aside>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- SAFE STORAGE HELPERS ----------
+      function loadStore(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function saveStore(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // Ignore storage quota / sandbox restrictions
+        }
+      }
+
+      // ---------- CLIPBOARD HELPER ----------
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg || 'Copied to clipboard!'),
+            () => fallbackCopy(text, successMsg)
+          );
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg || 'Copied to clipboard!');
+        } catch (e) {
+          showToast('Could not copy automatically.', 'error');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ---------- TOAST NOTIFICATIONS ----------
+      function showToast(message, type) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const bg = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : 'bg-slate-900 dark:bg-indigo-600 text-white';
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg ${bg} animate-fade-up`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s';
+          setTimeout(() => el.remove(), 260);
+        }, 2400);
+      }
+
+      // ---------- DEFAULT DATA ----------
+      const DEFAULT_SUBJECTS = [
+        { id: 'sub-1', name: 'Data Structures & Algorithms', attended: 22, total: 26 },
+        { id: 'sub-2', name: 'Engineering Physics', attended: 14, total: 21 },
+        { id: 'sub-3', name: 'Linear Algebra & Calculus', attended: 19, total: 24 },
+        { id: 'sub-4', name: 'Computer Organization', attended: 16, total: 18 }
+      ];
+
+      const DEFAULT_COURSES = [
+        { id: 'c-1', name: 'Data Structures', credits: 4, grade: 9 },
+        { id: 'c-2', name: 'Engineering Physics', credits: 4, grade: 8 },
+        { id: 'c-3', name: 'Discrete Mathematics', credits: 3, grade: 9 },
+        { id: 'c-4', name: 'Programming Lab', credits: 2, grade: 10 }
+      ];
+
+      const GRADE_OPTIONS = [
+        { label: 'O (10)', value: 10 },
+        { label: 'A+ (9)', value: 9 },
+        { label: 'A (8)', value: 8 },
+        { label: 'B+ (7)', value: 7 },
+        { label: 'B (6)', value: 6 },
+        { label: 'C (5)', value: 5 },
+        { label: 'P (4)', value: 4 },
+        { label: 'F (0)', value: 0 }
+      ];
+
+      const SAMPLE_RESUME = `Aarav Sharma | B.Tech Computer Science
+Email: aarav.sharma@example.com | GitHub: github.com/aarav | LinkedIn: linkedin.com/in/aarav
+
+EDUCATION
+B.Tech in Computer Science & Engineering (2024 - 2028) | CGPA: 8.6/10
+
+SKILLS
+Languages: Python, JavaScript, C++, SQL
+Frameworks: React, Node.js, Tailwind CSS, Git
+
+PROJECTS
+Smart Attendance Tracker
+- Worked on a web app for students to track attendance.
+- Helped make the UI responsive using CSS and HTML.
+- Used LocalStorage to save subjects.
+
+Campus Event Portal
+- Built a REST API with Node.js serving 450+ active college students during fest week.
+- Optimized database queries and reduced page load latency by 38%.`;
+
+      const SAMPLE_NOTES = {
+        dsa: `Big-O Notation: Describes the upper bound of an algorithm's time or space complexity as input size n grows.
+O(1) Constant Time: Execution time stays the same regardless of input size, such as array index lookup or hash map get.
+O(log n) Logarithmic Time: Input size is halved at every step, like Binary Search on a sorted array.
+O(n) Linear Time: Execution time grows proportionally with input size, like traversing an unsorted linked list.
+O(n log n) Linearithmic Time: Typical of efficient divide-and-conquer sorting algorithms like Merge Sort and Timsort.
+O(n^2) Quadratic Time: Nested loops over the input, seen in Bubble Sort and Insertion Sort worst case.`,
+        os: `Deadlock: A state where a set of processes are permanently blocked because each process holds a resource and waits for another resource held by a different process.
+Mutual Exclusion: At least one resource must be held in a non-shareable mode so only one process can use it at a time.
+Hold and Wait: A process is holding at least one resource while waiting to acquire additional resources held by others.
+No Preemption: Resources cannot be forcibly taken away from a process; they must be released voluntarily.
+Circular Wait: A closed chain of processes exists where each process waits for a resource held by the next process in the chain.
+Banker's Algorithm: A deadlock avoidance algorithm that tests resource allocation safety before granting a request.`,
+        physics: `Zeroth Law of Thermodynamics: If system A is in thermal equilibrium with B, and B with C, then A and C are in thermal equilibrium (defines temperature).
+First Law of Thermodynamics: Energy cannot be created or destroyed; dQ = dU + dW, relating heat added, internal energy change, and work done.
+Second Law of Thermodynamics: The total entropy of an isolated system can never decrease over time; heat flows spontaneously from hot to cold.
+Entropy: A quantitative measure of disorder or the number of microscopic configurations corresponding to a thermodynamic macrostate.
+Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1 - (T_cold / T_hot) with temperatures in Kelvin.`
+      };
+
+      // ---------- APP STATE ----------
+      const state = {
+        activeTab: 'attendance',
+        theme: loadStore('cp_theme', 'light'),
+        targetAttendance: loadStore('cp_target_att', 75),
+        subjects: loadStore('cp_subjects', DEFAULT_SUBJECTS),
+        courses: loadStore('cp_courses', DEFAULT_COURSES),
+        resumeMode: 'pro',
+        studySubtab: 'cheatsheet',
+        studyPack: { bullets: [], cards: [], quiz: [] },
+        cardIndex: 0,
+        masteredCards: {},
+        quizAnswers: {},
+        aiHistory: []
+      };
+
+      let attendanceChartInstance = null;
+
+      // ---------- THEME ----------
+      function applyTheme() {
+        const html = document.documentElement;
+        if (state.theme === 'dark') {
+          html.classList.add('dark');
+        } else {
+          html.classList.remove('dark');
+        }
+        saveStore('cp_theme', state.theme);
+        if (attendanceChartInstance) renderAttendanceChart();
+      }
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+      });
+
+      // ---------- NAVIGATION TABS ----------
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.tab-panel').forEach((p) => {
+          p.classList.toggle('hidden', p.id !== `tab-${tabName}`);
+        });
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.classList.toggle('bg-white', active);
+          btn.classList.toggle('dark:bg-slate-900', active);
+          btn.classList.toggle('text-indigo-600', active);
+          btn.classList.toggle('dark:text-indigo-400', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('dark:text-slate-400', !active);
+        });
+        if (tabName === 'attendance') {
+          setTimeout(renderAttendanceChart, 50);
+        }
+      }
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // ==================== MODULE 1: ATTENDANCE & SAFE BUNK ====================
+      function calcAttendanceStats(attended, total, targetPct) {
+        const pct = total > 0 ? (attended / total) * 100 : 100;
+        const t = Math.min(99, Math.max(50, Number(targetPct) || 75)) / 100;
+        if (total === 0) {
+          return { pct: 100, status: 'safe', safeBunks: 0, mustAttend: 0, text: 'No classes held yet' };
+        }
+        if (pct >= t * 100) {
+          const safeBunks = Math.max(0, Math.floor((attended - t * total) / t));
+          return {
+            pct,
+            status: safeBunks > 0 ? 'safe' : 'edge',
+            safeBunks,
+            mustAttend: 0,
+            text: safeBunks > 0
+              ? `Safe to bunk ${safeBunks} ${safeBunks === 1 ? 'class' : 'classes'}`
+              : 'On the edge — attend next class'
+          };
+        } else {
+          const mustAttend = Math.max(1, Math.ceil((t * total - attended) / (1 - t)));
+          return {
+            pct,
+            status: 'danger',
+            safeBunks: 0,
+            mustAttend,
+            text: `Attend next ${mustAttend} ${mustAttend === 1 ? 'class' : 'classes'} continuously`
+          };
+        }
+      }
+
+      function renderAttendance() {
+        saveStore('cp_subjects', state.subjects);
+        saveStore('cp_target_att', state.targetAttendance);
+
+        const list = document.getElementById('subjectsList');
+        list.innerHTML = '';
+
+        let totalAtt = 0;
+        let totalCls = 0;
+        let safeCount = 0;
+        let dangerCount = 0;
+        let totalSafeBunks = 0;
+
+        if (state.subjects.length === 0) {
+          list.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 text-center">
+            <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">No subjects added yet. Click "Add Subject" to start tracking!</p>
+          </div>`;
+        }
+
+        state.subjects.forEach((sub) => {
+          totalAtt += sub.attended;
+          totalCls += sub.total;
+          const info = calcAttendanceStats(sub.attended, sub.total, state.targetAttendance);
+          if (info.status === 'danger') {
+            dangerCount++;
+          } else {
+            safeCount++;
+            totalSafeBunks += info.safeBunks;
+          }
+
+          const badgeClass =
+            info.status === 'safe'
+              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+              : info.status === 'edge'
+              ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+              : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300';
+
+          const barColor =
+            info.status === 'safe'
+              ? 'bg-emerald-500'
+              : info.status === 'edge'
+              ? 'bg-amber-500'
+              : 'bg-rose-500';
+
+          const card = document.createElement('div');
+          card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-indigo-300 dark:hover:border-indigo-700 transition';
+          card.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="font-bold text-base truncate">${escapeHtml(sub.name)}</h3>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${badgeClass}">${info.pct.toFixed(1)}%</span>
+                </div>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1">
+                  ${sub.attended} / ${sub.total} attended &middot; <span class="font-semibold text-slate-700 dark:text-slate-200">${info.text}</span>
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button data-action="attend" data-id="${sub.id}" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition">+ Present</button>
+                <button data-action="miss" data-id="${sub.id}" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/70 dark:hover:bg-rose-900 text-rose-700 dark:text-rose-300 text-xs font-bold transition">+ Bunk</button>
+                <button data-action="edit" data-id="${sub.id}" title="Edit" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button data-action="delete" data-id="${sub.id}" title="Delete" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+            <div class="mt-3 w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full ${barColor} transition-all duration-300" style="width: ${Math.min(100, info.pct)}%"></div>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+
+        const overallPct = totalCls > 0 ? (totalAtt / totalCls) * 100 : 0;
+        document.getElementById('kpiOverallPct').textContent = `${overallPct.toFixed(1)}%`;
+        document.getElementById('kpiOverallClasses').textContent = `${totalAtt} / ${totalCls} classes`;
+        document.getElementById('kpiSafeCount').textContent = String(safeCount);
+        document.getElementById('kpiDangerCount').textContent = String(dangerCount);
+        document.getElementById('kpiTotalBunks').textContent = String(totalSafeBunks);
+
+        renderAttendanceChart();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderAttendanceChart() {
+        const canvas = document.getElementById('attendanceChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        const ctx = canvas.getContext('2d');
+        const isDark = state.theme === 'dark';
+
+        const labels = state.subjects.map((s) => (s.name.length > 14 ? s.name.slice(0, 14) + '…' : s.name));
+        const values = state.subjects.map((s) => (s.total > 0 ? Number(((s.attended / s.total) * 100).toFixed(1)) : 100));
+        const colors = values.map((v) => (v >= state.targetAttendance ? '#10b981' : '#f43f5e'));
+
+        if (attendanceChartInstance) {
+          attendanceChartInstance.destroy();
+        }
+        attendanceChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Attendance %',
+                data: values,
+                backgroundColor: colors,
+                borderRadius: 8,
+                maxBarThickness: 36
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (c) => ` ${c.raw}% (Target: ${state.targetAttendance}%)`
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: { color: isDark ? '#94a3b8' : '#64748b', callback: (v) => v + '%' },
+                grid: { color: isDark ? '#1e293b' : '#f1f5f9' }
+              },
+              x: {
+                ticks: { color: isDark ? '#cbd5e1' : '#475569', font: { size: 11 } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      // Event Delegation for Subjects List
+      document.getElementById('subjectsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        const sub = state.subjects.find((s) => s.id === id);
+        if (!sub) return;
+
+        if (action === 'attend') {
+          sub.attended += 1;
+          sub.total += 1;
+          renderAttendance();
+          showToast(`Marked present for ${sub.name}`);
+        } else if (action === 'miss') {
+          sub.total += 1;
+          renderAttendance();
+          showToast(`Logged bunk for ${sub.name}`);
+        } else if (action === 'edit') {
+          openSubjectModal(sub);
+        } else if (action === 'delete') {
+          state.subjects = state.subjects.filter((s) => s.id !== id);
+          renderAttendance();
+          showToast(`Removed ${sub.name}`);
+        }
+      });
+
+      document.getElementById('targetAttendanceInput').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        if (v >= 50 && v <= 99) {
+          state.targetAttendance = v;
+          renderAttendance();
+        }
+      });
+
+      document.getElementById('resetAttendanceDemoBtn').addEventListener('click', () => {
+        state.subjects = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+        state.targetAttendance = 75;
+        document.getElementById('targetAttendanceInput').value = 75;
+        renderAttendance();
+        showToast('Demo subjects restored!');
+      });
+
+      // Subject Modal
+      const subjectModal = document.getElementById('subjectModal');
+      function openSubjectModal(sub) {
+        document.getElementById('subjectModalTitle').textContent = sub ? 'Edit Subject' : 'Add New Subject';
+        document.getElementById('editSubjectId').value = sub ? sub.id : '';
+        document.getElementById('subNameInput').value = sub ? sub.name : '';
+        document.getElementById('subAttendedInput').value = sub ? sub.attended : 10;
+        document.getElementById('subTotalInput').value = sub ? sub.total : 12;
+        subjectModal.classList.remove('hidden');
+        subjectModal.classList.add('flex');
+      }
+      function closeSubjectModal() {
+        subjectModal.classList.add('hidden');
+        subjectModal.classList.remove('flex');
+      }
+      document.getElementById('openAddSubjectBtn').addEventListener('click', () => openSubjectModal(null));
+      document.getElementById('closeSubjectModalBtn').addEventListener('click', closeSubjectModal);
+      document.getElementById('cancelSubjectModalBtn').addEventListener('click', closeSubjectModal);
+
+      document.getElementById('subjectForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editSubjectId').value;
+        const name = document.getElementById('subNameInput').value.trim();
+        let attended = Math.max(0, parseInt(document.getElementById('subAttendedInput').value, 10) || 0);
+        let total = Math.max(0, parseInt(document.getElementById('subTotalInput').value, 10) || 0);
+        if (attended > total) total = attended;
+        if (!name) return;
+
+        if (id) {
+          const target = state.subjects.find((s) => s.id === id);
+          if (target) {
+            target.name = name;
+            target.attended = attended;
+            target.total = total;
+          }
+          showToast('Subject updated!');
+        } else {
+          state.subjects.push({ id: 'sub-' + Date.now(), name, attended, total });
+          showToast('Subject added!');
+        }
+        closeSubjectModal();
+        renderAttendance();
+      });
+
+      // Shareable Bunk Card Modal
+      const bunkCardModal = document.getElementById('bunkCardModal');
+      function drawBunkShareCard() {
+        const canvas = document.getElementById('bunkShareCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#312e81');
+        grad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        let totalAtt = 0, totalCls = 0, totalSafe = 0, dangerNames = [];
+        state.subjects.forEach((s) => {
+          totalAtt += s.attended;
+          totalCls += s.total;
+          const info = calcAttendanceStats(s.attended, s.total, state.targetAttendance);
+          if (info.status === 'danger') dangerNames.push(s.name);
+          else totalSafe += info.safeBunks;
+        });
+        const overall = totalCls > 0 ? ((totalAtt / totalCls) * 100).toFixed(1) : '100.0';
+
+        ctx.fillStyle = '#a5b4fc';
+        ctx.font = 'bold 16px Inter, sans-serif';
+        ctx.fillText('CAMPUSPULSE • BUNK STATUS REPORT', 36, 48);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 54px Inter, sans-serif';
+        ctx.fillText(`${overall}%`, 36, 122);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 18px Inter, sans-serif';
+        ctx.fillText(`Overall Attendance (Target: ${state.targetAttendance}%)`, 36, 155);
+
+        // Status pill
+        const vibe = dangerNames.length === 0
+          ? `CHILL MODE: ${totalSafe} safe bunks available!`
+          : `ALERT: ${dangerNames.length} subject(s) in danger zone!`;
+        ctx.fillStyle = dangerNames.length === 0 ? '#065f46' : '#9f1239';
+        ctx.beginPath();
+        ctx.roundRect(36, 184, W - 72, 48, 12);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 17px Inter, sans-serif';
+        ctx.fillText(vibe, 54, 214);
+
+        // Mini subject summary
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 14px Inter, sans-serif';
+        state.subjects.slice(0, 3).forEach((s, i) => {
+          const p = s.total > 0 ? ((s.attended / s.total) * 100).toFixed(0) : 100;
+          ctx.fillText(`• ${s.name.slice(0, 32)}: ${p}% (${s.attended}/${s.total})`, 36, 266 + i * 24);
+        });
+
+        ctx.fillStyle = '#6366f1';
+        ctx.font = 'bold 13px Inter, sans-serif';
+        ctx.fillText('Track yours free on CampusPulse', 36, 342);
+      }
+
+      document.getElementById('shareBunkBtn').addEventListener('click', () => {
+        drawBunkShareCard();
+        bunkCardModal.classList.remove('hidden');
+        bunkCardModal.classList.add('flex');
+      });
+      document.getElementById('closeBunkModalBtn').addEventListener('click', () => {
+        bunkCardModal.classList.add('hidden');
+        bunkCardModal.classList.remove('flex');
+      });
+      document.getElementById('downloadBunkPngBtn').addEventListener('click', () => {
+        const canvas = document.getElementById('bunkShareCanvas');
+        const link = document.createElement('a');
+        link.download = 'campuspulse-bunk-card.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Bunk Card PNG downloaded!');
+      });
+      document.getElementById('copyBunkTextBtn').addEventListener('click', () => {
+        const lines = state.subjects.map((s) => {
+          const i = calcAttendanceStats(s.attended, s.total, state.targetAttendance);
+          return `- ${s.name}: ${i.pct.toFixed(1)}% (${i.text})`;
+        });
+        const msg = `My CampusPulse Attendance Status (Target ${state.targetAttendance}%):\n` + lines.join('\n');
+        copyText(msg, 'Bunk status copied for WhatsApp!');
+      });
+
+      // ==================== MODULE 2: CGPA PLANNER ====================
+      function renderCgpa() {
+        saveStore('cp_courses', state.courses);
+        const container = document.getElementById('coursesContainer');
+        container.innerHTML = '';
+
+        let semCredits = 0;
+        let semPoints = 0;
+
+        state.courses.forEach((c) => {
+          semCredits += Number(c.credits) || 0;
+          semPoints += (Number(c.credits) || 0) * (Number(c.grade) || 0);
+
+          const row = document.createElement('div');
+          row.className = 'grid grid-cols-12 gap-2 items-center bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200/70 dark:border-slate-700/70';
+          const optionsHtml = GRADE_OPTIONS.map(
+            (g) => `<option value="${g.value}" ${Number(c.grade) === g.value ? 'selected' : ''}>${g.label}</option>`
+          ).join('');
+
+          row.innerHTML = `
+            <input data-course-id="${c.id}" data-field="name" type="text" value="${escapeHtml(c.name)}" placeholder="Course name" class="col-span-5 sm:col-span-6 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input data-course-id="${c.id}" data-field="credits" type="number" min="1" max="10" value="${c.credits}" aria-label="Credits" class="col-span-2 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <select data-course-id="${c.id}" data-field="grade" aria-label="Grade" class="col-span-4 sm:col-span-3 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              ${optionsHtml}
+            </select>
+            <button data-remove-course="${c.id}" title="Remove course" class="col-span-1 flex justify-center text-slate-400 hover:text-rose-500 transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+          `;
+          container.appendChild(row);
+        });
+
+        const sgpa = semCredits > 0 ? semPoints / semCredits : 0;
+        const prevCgpa = Math.min(10, Math.max(0, parseFloat(document.getElementById('prevCgpaInput').value) || 0));
+        const prevCredits = Math.max(0, parseFloat(document.getElementById('prevCreditsInput').value) || 0);
+        const totalCredits = prevCredits + semCredits;
+        const overallCgpa = totalCredits > 0 ? (prevCgpa * prevCredits + semPoints) / totalCredits : sgpa;
+
+        document.getElementById('totalSemCreditsBadge').textContent = `${semCredits} Credits`;
+        document.getElementById('sgpaDisplay').textContent = sgpa.toFixed(2);
+        document.getElementById('cgpaDisplay').textContent = overallCgpa.toFixed(2);
+
+        // Target Simulator
+        const targetCgpa = Math.min(10, Math.max(1, parseFloat(document.getElementById('targetCgpaInput').value) || 8.5));
+        const nextCredits = Math.max(1, parseFloat(document.getElementById('nextSemCreditsInput').value) || 20);
+        const reqSgpa = (targetCgpa * (totalCredits + nextCredits) - overallCgpa * totalCredits) / nextCredits;
+
+        const resBox = document.getElementById('targetCgpaResult');
+        if (reqSgpa <= 0) {
+          resBox.innerHTML = `<span class="font-bold text-emerald-600 dark:text-emerald-400">Already achieved!</span> Your projected CGPA (${overallCgpa.toFixed(2)}) is already above ${targetCgpa.toFixed(2)}.`;
+        } else if (reqSgpa > 10) {
+          resBox.innerHTML = `<span class="font-bold text-rose-600 dark:text-rose-400">Tough in 1 semester:</span> You would need <strong>${reqSgpa.toFixed(2)} SGPA</strong> (above 10.0). Spread this target across 2 semesters instead!`;
+        } else {
+          resBox.innerHTML = `To reach <strong>${targetCgpa.toFixed(2)} CGPA</strong>, you need an SGPA of <span class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">${reqSgpa.toFixed(2)}</span> in your next ${nextCredits}-credit semester.`;
+        }
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.getElementById('addCourseBtn').addEventListener('click', () => {
+        state.courses.push({ id: 'c-' + Date.now(), name: `Elective Course ${state.courses.length + 1}`, credits: 3, grade: 8 });
+        renderCgpa();
+      });
+
+      document.getElementById('coursesContainer').addEventListener('input', (e) => {
+        const id = e.target.dataset.courseId;
+        const field = e.target.dataset.field;
+        if (!id || !field) return;
+        const c = state.courses.find((item) => item.id === id);
+        if (!c) return;
+        if (field === 'name') c.name = e.target.value;
+        else if (field === 'credits') c.credits = Math.max(1, parseInt(e.target.value, 10) || 1);
+        else if (field === 'grade') c.grade = parseInt(e.target.value, 10) || 0;
+        renderCgpa();
+      });
+
+      document.getElementById('coursesContainer').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-remove-course]');
+        if (!btn) return;
+        const id = btn.dataset.removeCourse;
+        if (state.courses.length <= 1) {
+          showToast('Keep at least 1 course in the list.', 'error');
+          return;
+        }
+        state.courses = state.courses.filter((c) => c.id !== id);
+        renderCgpa();
+      });
+
+      ['prevCgpaInput', 'prevCreditsInput', 'targetCgpaInput', 'nextSemCreditsInput'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', renderCgpa);
+      });
+
+      // ==================== MODULE 3: ATS RESUME ROASTER ====================
+      const STRONG_VERBS = ['built', 'engineered', 'designed', 'optimized', 'reduced', 'increased', 'architected', 'deployed', 'developed', 'automated', 'led', 'launched', 'implemented', 'scaled', 'improved', 'created'];
+      const WEAK_PHRASES = ['worked on', 'helped', 'responsible for', 'did', 'made a', 'assisted with', 'familiar with'];
+      const STOP_WORDS = new Set(['with', 'from', 'that', 'this', 'have', 'will', 'your', 'about', 'into', 'they', 'their', 'strong', 'experience', 'knowledge', 'skills', 'good', 'using', 'work', 'team', 'looking', 'role']);
+
+      function setResumeMode(mode) {
+        state.resumeMode = mode;
+        const pro = document.getElementById('modeProBtn');
+        const roast = document.getElementById('modeRoastBtn');
+        const isPro = mode === 'pro';
+        pro.className = isPro
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400';
+        roast.className = !isPro
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-rose-600 shadow-sm text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400';
+        if (document.getElementById('resumeTextInput').value.trim()) {
+          analyzeResume();
+        }
+      }
+      document.getElementById('modeProBtn').addEventListener('click', () => setResumeMode('pro'));
+      document.getElementById('modeRoastBtn').addEventListener('click', () => setResumeMode('roast'));
+
+      document.getElementById('loadSampleResumeBtn').addEventListener('click', () => {
+        document.getElementById('resumeTextInput').value = SAMPLE_RESUME;
+        document.getElementById('jdTextInput').value = 'Looking for SWE Intern skilled in Python, React, Node.js, SQL, Docker, Git, and REST APIs.';
+        analyzeResume();
+        showToast('Sample resume loaded & analyzed!');
+      });
+
+      document.getElementById('resumeFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById('resumeTextInput').value = String(reader.result || '');
+          analyzeResume();
+          showToast(`Loaded ${file.name}`);
+        };
+        reader.readAsText(file);
+      });
+
+      function analyzeResume() {
+        const text = document.getElementById('resumeTextInput').value.trim();
+        const jd = document.getElementById('jdTextInput').value.trim();
+        if (!text) {
+          showToast('Please paste your resume text or load the sample first.', 'error');
+          return;
+        }
+        const lower = text.toLowerCase();
+        const words = text.split(/\s+/).filter(Boolean).length;
+
+        // 1. Sections check
+        const sections = [
+          { name: 'Education', hit: /education|b\.?tech|university|college|cgpa/i.test(text) },
+          { name: 'Skills', hit: /skills|languages|technologies|frameworks/i.test(text) },
+          { name: 'Projects / Experience', hit: /projects|experience|internship/i.test(text) },
+          { name: 'Links / Contact', hit: /@|github|linkedin|phone/i.test(text) }
+        ];
+        const secScore = Math.round((sections.filter((s) => s.hit).length / sections.length) * 100);
+
+        // 2. Action verbs
+        const verbHits = STRONG_VERBS.filter((v) => new RegExp(`\\b${v}\\b`, 'i').test(lower)).length;
+        const weakHits = WEAK_PHRASES.filter((w) => lower.includes(w));
+        const verbScore = Math.min(100, Math.max(15, verbHits * 22 - weakHits.length * 12));
+
+        // 3. Metrics / quantification
+        const metricMatches = text.match(/\b\d+(\.\d+)?(%|x|\+|k|ms|sec|users|students)?\b/gi) || [];
+        const metricScore = Math.min(100, metricMatches.length * 16);
+
+        // 4. JD Keywords
+        let jdScore = 80;
+        let matchedKw = [];
+        let missingKw = [];
+        if (jd.length > 5) {
+          const jdTokens = Array.from(new Set(
+            jd.toLowerCase().replace(/[^a-z0-9+#.\s]/g, ' ').split(/\s+/)
+              .filter((w) => w.length >= 3 && !STOP_WORDS.has(w))
+          )).slice(0, 14);
+          jdTokens.forEach((kw) => {
+            if (lower.includes(kw)) matchedKw.push(kw);
+            else missingKw.push(kw);
+          });
+          jdScore = jdTokens.length > 0 ? Math.round((matchedKw.length / jdTokens.length) * 100) : 80;
+        }
+
+        const totalScore = Math.round(secScore * 0.25 + verbScore * 0.25 + metricScore * 0.25 + jdScore * 0.25);
+
+        document.getElementById('atsScoreValue').textContent = String(totalScore);
+        const isRoast = state.resumeMode === 'roast';
+        const verdictEl = document.getElementById('atsVerdictTag');
+
+        if (totalScore >= 80) {
+          verdictEl.textContent = isRoast
+            ? '🔥 Okay fine, actually recruiter-ready. Still room to flex harder.'
+            : '✅ Strong ATS match — ready for applications!';
+        } else if (totalScore >= 60) {
+          verdictEl.textContent = isRoast
+            ? '😬 Mid resume alert. ATS will put you in the "maybe next life" folder.'
+            : '⚡ Decent foundation — fix weak verbs & add numbers to hit 85+.';
+        } else {
+          verdictEl.textContent = isRoast
+            ? '💀 Bro, did you write this 5 minutes before the placement deadline?'
+            : '⚠️ Needs major upgrades before applying.';
+        }
+
+        // Breakdown bars
+        const bars = [
+          { label: 'Section Completeness', val: secScore },
+          { label: 'Strong Action Verbs', val: verbScore },
+          { label: 'Quantified Impact (Numbers)', val: metricScore },
+          { label: jd ? 'JD Keyword Match' : 'General Keyword Density', val: jdScore }
+        ];
+        document.getElementById('atsBreakdownBars').innerHTML = bars.map((b) => {
+          const color = b.val >= 75 ? 'bg-emerald-500' : b.val >= 50 ? 'bg-amber-500' : 'bg-rose-500';
+          return `
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span>${b.label}</span><span>${b.val}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full ${color} rounded-full transition-all duration-300" style="width:${b.val}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Feedback items
+        const fb = [];
+        if (weakHits.length > 0) {
+          fb.push(isRoast
+            ? `🔥 Stop saying "${weakHits[0]}" — recruiters want builders, not spectators. Replace it with "Engineered" or "Architected".`
+            : `Replace weak phrase "${weakHits[0]}" with an ownership verb like "Engineered", "Built", or "Optimized".`
+          );
+        }
+        if (metricScore < 65) {
+          fb.push(isRoast
+            ? '📉 Zero flex detected! Add real numbers (e.g., "cut load time by 35%", "served 300+ students").'
+            : 'Add 2–3 quantified outcomes (%, latency, users, accuracy) to prove measurable impact.'
+          );
+        }
+        if (words < 120) {
+          fb.push(isRoast
+            ? `📄 Only ${words} words? That's a tweet, not a resume.`
+            : `Your resume is quite short (${words} words). Aim for 250–450 crisp words for a 1-page student resume.`
+          );
+        }
+        const missingSec = sections.filter((s) => !s.hit).map((s) => s.name);
+        if (missingSec.length > 0) {
+          fb.push(`Missing key section(s): ${missingSec.join(', ')}.`);
+        }
+        if (fb.length === 0) {
+          fb.push(isRoast
+            ? '👏 Rare W! Clean structure, solid verbs, and actual metrics.'
+            : 'Great structure, strong verbs, and clear quantified results!'
+          );
+        }
+
+        // Before vs After rewrite example
+        fb.push(`<div class="mt-2 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900 text-xs">
+          <p class="font-bold text-indigo-700 dark:text-indigo-300 mb-1">Before → After Bullet Upgrade:</p>
+          <p class="text-rose-600 dark:text-rose-400 line-through">Worked on a web app for students to track attendance.</p>
+          <p class="text-emerald-700 dark:text-emerald-300 font-semibold mt-0.5">Engineered a responsive attendance &amp; CGPA tracker using React &amp; LocalStorage, adopted by 250+ peers with sub-100ms load times.</p>
+        </div>`);
+
+        document.getElementById('atsFeedbackList').innerHTML = fb.map((item) =>
+          item.startsWith('<div')
+            ? item
+            : `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs leading-relaxed">${item}</div>`
+        ).join('');
+
+        // Keywords Box
+        const kwBox = document.getElementById('atsKeywordsBox');
+        if (jd.length > 5 && (matchedKw.length + missingKw.length > 0)) {
+          kwBox.classList.remove('hidden');
+          document.getElementById('atsKeywordPills').innerHTML = [
+            ...matchedKw.map((k) => `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">✓ ${escapeHtml(k)}</span>`),
+            ...missingKw.map((k) => `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">+ ${escapeHtml(k)}</span>`)
+          ].join('');
+        } else {
+          kwBox.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('analyzeResumeBtn').addEventListener('click', analyzeResume);
+      document.getElementById('copyRoastBtn').addEventListener('click', () => {
+        const score = document.getElementById('atsScoreValue').textContent;
+        const verdict = document.getElementById('atsVerdictTag').textContent;
+        copyText(`CampusPulse ATS Score: ${score}/100\n${verdict}`, 'ATS result copied!');
+      });
+
+      // ==================== MODULE 4: NOTES TO QUIZ & FLASHCARDS ====================
+      function switchStudySubtab(view) {
+        state.studySubtab = view;
+        document.querySelectorAll('.study-view').forEach((el) => {
+          el.classList.toggle('hidden', el.id !== `studyView-${view}`);
+        });
+        document.querySelectorAll('.study-subtab').forEach((btn) => {
+          const active = btn.dataset.studyView === view;
+          btn.className = active
+            ? 'study-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300'
+            : 'study-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400';
+        });
+      }
+
+      document.querySelectorAll('.study-subtab').forEach((btn) => {
+        btn.addEventListener('click', () => switchStudySubtab(btn.dataset.studyView));
+      });
+
+      function generateStudyPack() {
+        const raw = document.getElementById('studyNotesInput').value.trim();
+        if (!raw) {
+          showToast('Paste some notes or click a sample topic first!', 'error');
+          return;
+        }
+        const lines = raw.split(/\n+/).map((l) => l.trim()).filter((l) => l.length > 10);
+        const items = lines.map((line, idx) => {
+          const colonIdx = line.indexOf(':');
+          if (colonIdx > 1 && colonIdx < 55) {
+            return {
+              term: line.slice(0, colonIdx).replace(/^[-•*]\s*/, '').trim(),
+              def: line.slice(colonIdx + 1).trim()
+            };
+          }
+          const words = line.split(/\s+/);
+          return {
+            term: `Key Concept #${idx + 1}: ${words.slice(0, 4).join(' ')}…`,
+            def: line
+          };
+        });
+
+        // Cheat Sheet
+        state.studyPack.bullets = items;
+        document.getElementById('cheatSheetList').innerHTML = items.map((it) => `
+          <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <span class="font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(it.term)}:</span>
+            <span class="ml-1">${escapeHtml(it.def)}</span>
+          </li>
+        `).join('');
+
+        // Flashcards
+        state.studyPack.cards = items;
+        state.cardIndex = 0;
+        state.masteredCards = {};
+        renderFlashcard();
+
+        // MCQ Quiz
+        state.studyPack.quiz = items.slice(0, 6).map((it, idx) => {
+          const distractors = items
+            .filter((_, i) => i !== idx)
+            .map((x) => x.def)
+            .slice(0, 3);
+          while (distractors.length < 3) {
+            distractors.push(`An unrelated concept not defined by ${it.term}.`);
+          }
+          const options = [it.def, ...distractors].sort(() => Math.random() - 0.5);
+          return {
+            id: idx,
+            question: `Which statement accurately describes "${it.term}"?`,
+            options,
+            answer: it.def
+          };
+        });
+        state.quizAnswers = {};
+        renderQuiz();
+      }
+
+      function renderFlashcard() {
+        const cards = state.studyPack.cards;
+        if (!cards.length) return;
+        const card = cards[state.cardIndex];
+        document.getElementById('flashcardInner').classList.remove('is-flipped');
+        document.getElementById('flashcardFrontText').textContent = card.term;
+        document.getElementById('flashcardBackText').textContent = card.def;
+        document.getElementById('flashcardCounter').textContent = `Card ${state.cardIndex + 1} of ${cards.length}`;
+        const masteredCount = Object.keys(state.masteredCards).length;
+        document.getElementById('flashcardMastery').textContent = `Mastered: ${masteredCount} / ${cards.length}`;
+      }
+
+      document.getElementById('flashcardBox').addEventListener('click', () => {
+        document.getElementById('flashcardInner').classList.toggle('is-flipped');
+      });
+      document.getElementById('prevCardBtn').addEventListener('click', () => {
+        const len = state.studyPack.cards.length;
+        if (!len) return;
+        state.cardIndex = (state.cardIndex - 1 + len) % len;
+        renderFlashcard();
+      });
+      document.getElementById('nextCardBtn').addEventListener('click', () => {
+        const len = state.studyPack.cards.length;
+        if (!len) return;
+        state.cardIndex = (state.cardIndex + 1) % len;
+        renderFlashcard();
+      });
+      document.getElementById('markMasteredBtn').addEventListener('click', () => {
+        const len = state.studyPack.cards.length;
+        if (!len) return;
+        state.masteredCards[state.cardIndex] = true;
+        showToast('Marked as mastered!');
+        state.cardIndex = (state.cardIndex + 1) % len;
+        renderFlashcard();
+      });
+
+      function renderQuiz() {
+        const container = document.getElementById('quizQuestionsContainer');
+        const quiz = state.studyPack.quiz;
+        let correct = 0;
+        let answered = 0;
+
+        container.innerHTML = quiz.map((q) => {
+          const picked = state.quizAnswers[q.id];
+          if (picked !== undefined) {
+            answered++;
+            if (picked === q.answer) correct++;
+          }
+          const optsHtml = q.options.map((opt, oi) => {
+            let cls = 'border-slate-200 dark:border-slate-700 hover:border-indigo-400 bg-slate-50 dark:bg-slate-800/60';
+            if (picked !== undefined) {
+              if (opt === q.answer) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200 font-semibold';
+              else if (opt === picked) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/70 text-rose-800 dark:text-rose-200';
+            }
+            return `<button data-qid="${q.id}" data-opt-idx="${oi}" class="quiz-opt w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition ${cls}">${escapeHtml(opt)}</button>`;
+          }).join('');
+          return `
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+              <p class="font-bold text-sm">Q${q.id + 1}. ${escapeHtml(q.question)}</p>
+              <div class="space-y-2">${optsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('quizScoreText').textContent = `Score: ${correct} / ${quiz.length} (${answered} answered)`;
+      }
+
+      document.getElementById('quizQuestionsContainer').addEventListener('click', (e) => {
+        const btn = e.target.closest('button.quiz-opt');
+        if (!btn) return;
+        const qid = Number(btn.dataset.qid);
+        const oi = Number(btn.dataset.optIdx);
+        const q = state.studyPack.quiz.find((x) => x.id === qid);
+        if (!q || state.quizAnswers[qid] !== undefined) return;
+        state.quizAnswers[qid] = q.options[oi];
+        renderQuiz();
+      });
+
+      document.getElementById('restartQuizBtn').addEventListener('click', () => {
+        state.quizAnswers = {};
+        renderQuiz();
+        showToast('Quiz reset!');
+      });
+
+      document.getElementById('shareQuizScoreBtn').addEventListener('click', () => {
+        const scoreLine = document.getElementById('quizScoreText').textContent;
+        copyText(`I just took a revision quiz on CampusPulse! ${scoreLine} — Can you beat my score?`, 'Quiz score copied!');
+      });
+
+      document.getElementById('copyCheatSheetBtn').addEventListener('click', () => {
+        const text = state.studyPack.bullets.map((b) => `• ${b.term}: ${b.def}`).join('\n');
+        copyText(text, 'Cheat sheet copied!');
+      });
+
+      document.getElementById('generateStudyPackBtn').addEventListener('click', () => {
+        generateStudyPack();
+        showToast('Revision pack generated!');
+      });
+
+      document.querySelectorAll('.sample-note-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.sampleNote;
+          document.getElementById('studyNotesInput').value = SAMPLE_NOTES[key] || '';
+          generateStudyPack();
+          showToast('Sample topic loaded!');
+        });
+      });
+
+      // ==================== MODULE 5: CAMPUSAI DOUBT ASSISTANT ====================
+      const aiDrawer = document.getElementById('aiDrawer');
+      const floatingAiBtn = document.getElementById('floatingAiBtn');
+      const aiMessages = document.getElementById('aiMessages');
+
+      function openAiDrawer() {
+        aiDrawer.classList.remove('hidden');
+        floatingAiBtn.classList.add('hidden');
+        document.getElementById('aiChatInput').focus();
+      }
+      function closeAiDrawer() {
+        aiDrawer.classList.add('hidden');
+        floatingAiBtn.classList.remove('hidden');
+      }
+
+      floatingAiBtn.addEventListener('click', openAiDrawer);
+      document.getElementById('openAiTopBtn').addEventListener('click', openAiDrawer);
+      document.getElementById('closeAiDrawerBtn').addEventListener('click', closeAiDrawer);
+
+      document.getElementById('clearAiChatBtn').addEventListener('click', () => {
+        aiMessages.innerHTML = '';
+        appendAiMessage('ai', 'Chat cleared! Ask me anything about CampusPulse (attendance, CGPA, ATS resume) or any study topic — works 100% free with zero API key.');
+      });
+
+      function appendAiMessage(role, text) {
+        const wrap = document.createElement('div');
+        wrap.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+        const bubble = document.createElement('div');
+        bubble.className = role === 'user'
+          ? 'max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-indigo-600 text-white text-xs sm:text-sm leading-relaxed'
+          : 'max-w-[88%] px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm leading-relaxed whitespace-pre-line';
+        bubble.textContent = text;
+        wrap.appendChild(bubble);
+        aiMessages.appendChild(wrap);
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+        return bubble;
+      }
+
+      const STUDY_KB = [
+        { keys: ['big-o', 'big o', 'time complexity', 'asymptotic'], ans: 'Big-O measures how runtime grows with input size n:\n• O(1): Constant (array index / hash lookup)\n• O(log n): Halving each step (Binary Search)\n• O(n): Single scan (Linear Search)\n• O(n log n): Divide & conquer sort (Merge / Quick avg)\n• O(n²): Nested loops (Bubble / Selection Sort)\nRule: Always drop constants and lower-order terms.' },
+        { keys: ['deadlock', 'coffman', 'banker'], ans: 'A Deadlock happens when processes block each other forever waiting for resources. All 4 Coffman conditions must hold:\n1. Mutual Exclusion\n2. Hold & Wait\n3. No Preemption\n4. Circular Wait\nBreak any one condition (or use Banker\'s Algorithm) to prevent deadlocks.' },
+        { keys: ['recursion', 'dynamic programming', 'memoization', 'tabulation', 'dp '], ans: 'Recursion solves a problem by breaking it into smaller subproblems until hitting a Base Case.\nDynamic Programming (DP) speeds up recursion when subproblems overlap:\n• Memoization (Top-Down): Cache recursive results.\n• Tabulation (Bottom-Up): Fill a table iteratively.' },
+        { keys: ['dbms', 'normalization', 'acid', '1nf', '2nf', '3nf', 'bcnf'], ans: 'DBMS Quick Essentials:\n• ACID: Atomicity (all/nothing), Consistency (valid state), Isolation (safe concurrency), Durability (survives crash).\n• Normalization: 1NF (atomic values), 2NF (no partial dependency), 3NF (no transitive dependency), BCNF (every determinant is a candidate key).' },
+        { keys: ['tcp', 'udp', 'osi', 'http', 'https', 'dns', 'network'], ans: 'Computer Networks Quick Guide:\n• TCP: Connection-oriented, reliable, ordered delivery (HTTP, SSH).\n• UDP: Connectionless, faster, no guarantee (Video calls, Gaming, DNS).\n• OSI 7 Layers: Physical → Data Link → Network → Transport → Session → Presentation → Application.' },
+        { keys: ['oop', 'oops', 'polymorphism', 'inheritance', 'encapsulation', 'abstraction'], ans: '4 Pillars of OOP:\n1. Encapsulation: Bundling data + methods and hiding internal state.\n2. Abstraction: Exposing only essential features, hiding complexity.\n3. Inheritance: Reusing and extending behavior from a parent class.\n4. Polymorphism: Same interface, different behavior (overloading/overriding).' },
+        { keys: ['stack', 'queue', 'linked list', 'binary tree', 'bst', 'bfs', 'dfs', 'dijkstra'], ans: 'Core Data Structures & Graph Search:\n• Stack: LIFO (undo, recursion call stack). Queue: FIFO (scheduling, BFS).\n• BST: Left < Root < Right — O(log n) avg search.\n• BFS uses a Queue (shortest path in unweighted graphs); DFS uses a Stack/Recursion; Dijkstra finds shortest path with non-negative weights.' },
+        { keys: ['thermodynamics', 'entropy', 'carnot'], ans: 'Thermodynamics Recap:\n• 0th Law: Defines thermal equilibrium & temperature.\n• 1st Law: dQ = dU + dW (energy conservation).\n• 2nd Law: Entropy of an isolated system never decreases.\n• Carnot Efficiency: η = 1 - (T_cold / T_hot) with temperatures in Kelvin.' },
+        { keys: ['derivative', 'integration', 'calculus', 'eigenvalue', 'matrix', 'bayes', 'probability'], ans: 'Engineering Math Quick Formulas:\n• Power Rule: d/dx (x^n) = n·x^(n-1); ∫ x^n dx = x^(n+1)/(n+1) + C.\n• Eigenvalues: Solve det(A - λI) = 0.\n• Bayes Theorem: P(A|B) = [P(B|A) · P(A)] / P(B).' },
+        { keys: ['exam', 'study', 'focus', 'revise', 'pomodoro', 'procrastinat'], ans: 'High-Retention Exam Strategy:\n1. Paste notes into the "Notes to Quiz" tab to build a Cheat Sheet.\n2. Study in 25-min Pomodoro sprints (5-min break).\n3. Use Active Recall (Flip Flashcards) instead of passive re-reading.\n4. Finish with the MCQ Quiz to spot weak concepts fast.' }
+      ];
+
+      function instantLocalReply(prompt) {
+        const q = prompt.toLowerCase().trim();
+
+        // 1. Live inspection of user's website state
+        if (q.includes('danger') || q.includes('my attendance') || q.includes('status') || q.includes('which subject')) {
+          const danger = state.subjects.filter((s) => calcAttendanceStats(s.attended, s.total, state.targetAttendance).status === 'danger');
+          if (danger.length === 0) {
+            return `Good news! All ${state.subjects.length} of your subjects are currently at or above your ${state.targetAttendance}% target. You're completely safe!`;
+          }
+          const lines = danger.map((s) => {
+            const info = calcAttendanceStats(s.attended, s.total, state.targetAttendance);
+            return `• ${s.name}: ${info.pct.toFixed(1)}% → ${info.text}`;
+          });
+          return `You have ${danger.length} subject(s) below ${state.targetAttendance}%:\n${lines.join('\n')}`;
+        }
+
+        // 2. Website feature help
+        if (q.includes('safe bunk') || q.includes('formula') || q.includes('bunk')) {
+          return `Safe Bunk Math (Target T%):\n• Above T%: Safe Bunks = floor((Attended - T×Total) / T).\n• Below T%: Classes Needed = ceil((T×Total - Attended) / (1 - T)).\nTap +Present or +Bunk on any card to update live, or click "Share Bunk Card" for a WhatsApp-ready PNG!`;
+        }
+        if (q.includes('cgpa') || q.includes('sgpa') || q.includes('grade')) {
+          const sgpa = document.getElementById('sgpaDisplay').textContent;
+          const cgpa = document.getElementById('cgpaDisplay').textContent;
+          return `Your current SGPA is ${sgpa} and projected CGPA is ${cgpa}.\nFormula: SGPA = Sum(Credits × Grade Points) / Total Credits. Adjust Dream CGPA in the CGPA Planner tab to simulate next semester's exact target.`;
+        }
+        if (q.includes('ats') || q.includes('resume') || q.includes('roast')) {
+          const score = document.getElementById('atsScoreValue').textContent;
+          return `Current ATS Score on screen: ${score}/100.\nTo hit 90+:\n1. Start bullets with ownership verbs (Engineered, Built, Optimized).\n2. Quantify impact (%, latency, users).\n3. Match exact keywords from the Job Description.\n4. Try Brutal Roast Mode in the ATS tab for instant callouts!`;
+        }
+        if (q.includes('save') || q.includes('login') || q.includes('privacy') || q.includes('how to use') || q.includes('website') || q.includes('feature')) {
+          return `CampusPulse needs zero login and zero API keys!\n• Attendance Tab: Track subjects & download a shareable Bunk Card.\n• CGPA Planner: Compute SGPA & simulate target CGPA.\n• ATS Roaster: Scan resumes against JDs in Pro or Brutal Roast mode.\n• Notes to Quiz: Turn notes into Cheat Sheets, Flashcards & MCQs.\nEverything auto-saves privately in your browser.`;
+        }
+
+        // 3. Safe math calculator
+        const mathCandidate = q.replace(/^(calculate|solve|what is|eval)\s+/i, '').trim();
+        if (/^[0-9+\-*/().^\s]+$/.test(mathCandidate) && /[0-9]/.test(mathCandidate)) {
+          try {
+            const safeExpr = mathCandidate.replace(/\^/g, '**');
+            const ans = Function('"use strict";return (' + safeExpr + ')')();
+            if (typeof ans === 'number' && Number.isFinite(ans)) {
+              return `Calculation: ${mathCandidate} = ${Number(ans.toFixed(6))}`;
+            }
+          } catch (e) { /* fall through */ }
+        }
+
+        // 4. Built-in Study Knowledge Base
+        for (const item of STUDY_KB) {
+          if (item.keys.some((k) => q.includes(k))) {
+            return item.ans;
+          }
+        }
+
+        // 5. Search user's currently loaded Study Notes
+        if (state.studyPack.bullets.length > 0) {
+          const tokens = q.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter((w) => w.length >= 4);
+          for (const b of state.studyPack.bullets) {
+            const hay = (b.term + ' ' + b.def).toLowerCase();
+            if (tokens.some((t) => hay.includes(t))) {
+              return `From your active Study Notes:\n• ${b.term}: ${b.def}`;
+            }
+          }
+        }
+
+        return null;
+      }
+
+      async function lookupFreeStudySummary(query) {
+        const cleaned = query
+          .replace(/^(what is|what are|who is|who invented|explain|define|tell me about|how does|meaning of)\s+/i, '')
+          .replace(/[?!.]+$/g, '')
+          .trim();
+        if (!cleaned) return null;
+        try {
+          const searchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(cleaned)}&limit=1&namespace=0&format=json&origin=*`;
+          const sRes = await fetch(searchUrl);
+          if (!sRes.ok) return null;
+          const sData = await sRes.json();
+          const title = sData && sData[1] && sData[1][0];
+          if (!title) return null;
+
+          const sumRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+          if (!sumRes.ok) return null;
+          const sumData = await sumRes.json();
+          if (sumData && sumData.extract) {
+            const shortExtract = sumData.extract.split(/(?<=[.!?])\s+/).slice(0, 3).join(' ');
+            return `${sumData.title}:\n${shortExtract}`;
+          }
+        } catch (e) {
+          return null;
+        }
+        return null;
+      }
+
+      async function handleAiSubmit(prompt) {
+        const clean = prompt.trim();
+        if (!clean) return;
+        appendAiMessage('user', clean);
+
+        const thinkingBubble = appendAiMessage('ai', 'Thinking...');
+
+        // 1. Try live Vercel serverless Gemini endpoint (/api/chat)
+        try {
+          const subjectSummary = state.subjects.map((s) => {
+            const info = calcAttendanceStats(s.attended, s.total, state.targetAttendance);
+            return `${s.name}: ${s.attended}/${s.total} (${info.pct.toFixed(1)}%, ${info.text})`;
+          }).join('; ');
+
+          const context = [
+            `App: CampusPulse (Attendance & Safe Bunk Tracker, CGPA Planner, ATS Resume Roaster, Notes-to-Quiz Studio).`,
+            `Target Attendance: ${state.targetAttendance}%.`,
+            `Subjects: ${subjectSummary || 'None'}.`,
+            `Current SGPA: ${document.getElementById('sgpaDisplay').textContent}, Projected CGPA: ${document.getElementById('cgpaDisplay').textContent}.`,
+            `Current ATS Score: ${document.getElementById('atsScoreValue').textContent}/100.`
+          ].join(' ');
+
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: clean, context })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.reply) {
+              thinkingBubble.textContent = data.reply;
+              return;
+            }
+          }
+        } catch (err) {
+          // Fall back smoothly when opened offline or before Vercel deploy
+        }
+
+        // 2. Fallback to built-in instant engine + free Wikipedia summary
+        const local = instantLocalReply(clean);
+        if (local) {
+          thinkingBubble.textContent = local;
+          return;
+        }
+        const wikiAns = await lookupFreeStudySummary(clean);
+        if (wikiAns) {
+          thinkingBubble.textContent = wikiAns;
+        } else {
+          thinkingBubble.textContent = `Here's how I can help right away:\n• Website & personal stats: "Check my danger subjects", "Safe bunk formula", "My CGPA", "ATS tips"\n• Core CS/Math/Physics: Ask about Big-O, Deadlocks, DBMS/ACID, OOP, TCP/UDP, Thermodynamics, Calculus, or any textbook topic.\n• Quick Math: Type any expression like "25 * 14 + 80".`;
+        }
+      }
+
+      document.getElementById('aiChatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('aiChatInput');
+        const val = input.value;
+        input.value = '';
+        handleAiSubmit(val);
+      });
+
+      document.querySelectorAll('.ai-chip').forEach((chip) => {
+        chip.addEventListener('click', () => handleAiSubmit(chip.dataset.aiPrompt));
+      });
+
+      // ---------- UTILS ----------
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // ---------- INIT ----------
+      function init() {
+        applyTheme();
+        document.getElementById('targetAttendanceInput').value = state.targetAttendance;
+
+
+        renderAttendance();
+        renderCgpa();
+
+        // Pre-populate Notes-to-Quiz with DSA sample so tab opens rich
+        document.getElementById('studyNotesInput').value = SAMPLE_NOTES.dsa;
+        generateStudyPack();
+
+        // Pre-populate Resume tab with sample so it's immediately testable
+        document.getElementById('resumeTextInput').value = SAMPLE_RESUME;
+        document.getElementById('jdTextInput').value = 'Python, React, Node.js, SQL, Docker, Git, REST APIs';
+        analyzeResume();
+
+        // Welcome message in AI drawer
+        appendAiMessage('ai', 'Hey! I am CampusAI 👋 Ask me anything about this website (like checking your danger subjects or CGPA math) or any study doubt (DSA, OS, DBMS, Physics, Math, or any textbook concept) — 100% free, no API key needed!');
+
+        switchTab('attendance');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
