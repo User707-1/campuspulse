@@ -1,5 +1,5 @@
 // Vercel Serverless Function: /api/chat
-// Supports AIzaSy... and AQ... keys across Gemini Developer API & Vertex AI Express.
+// Streams live Gemini 3.5 Flash-Lite responses word-by-word for instant feel.
 
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -9,19 +9,12 @@ module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-
   if (req.method === 'GET') {
-    return res.status(200).json({
-      status: 'ok',
-      hasKey: Boolean(apiKey),
-      keyPrefix: apiKey ? apiKey.slice(0, 3) : 'none'
-    });
+    return res.status(200).json({ status: 'ok', hasKey: Boolean(apiKey) });
   }
-
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed. Use POST.' });
   }
-
   if (!apiKey) {
     return res.status(500).json({ error: 'GEMINI_API_KEY is missing in Vercel Environment Variables.' });
   }
@@ -29,109 +22,114 @@ module.exports = async function handler(req, res) {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const prompt = String(body.prompt || '').trim().slice(0, 2000);
-    const context = String(body.context || '').trim().slice(0, 2000);
-    const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+    const context = String(body.context || '').trim().slice(0, 1500);
+    const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
+    const wantStream = body.stream !== false;
 
     if (!prompt) return res.status(400).json({ error: 'Prompt is required.' });
 
     const systemPrompt =
-      'You are CampusAI, a friendly, smart, conversational AI assistant built into the CampusPulse student website. ' +
-      'Answer any question naturally — whether it is casual chat, doubts about the website (using the live student context below), or any study/exam/coding/career doubt. ' +
-      'Keep answers clear, concise, and helpful. Match the user language (English or Hinglish).\n' +
+      'You are CampusAI, a fast, friendly AI assistant inside the CampusPulse student website. ' +
+      'Answer concisely in 2-5 short sentences unless the student explicitly asks for a detailed explanation. ' +
+      'Match their language (English or Hinglish).\n' +
       `Live Student Context: ${context}`;
 
-    // Build universal contents array compatible with ALL Gemini & Vertex Express REST endpoints
     const contents = [
       { role: 'user', parts: [{ text: systemPrompt }] },
-      { role: 'model', parts: [{ text: 'Understood! I am CampusAI, ready to help.' }] }
+      { role: 'model', parts: [{ text: 'Got it! Ready to help fast.' }] }
     ];
-
     for (const msg of history) {
       if (msg && msg.text) {
         contents.push({
           role: msg.role === 'user' ? 'user' : 'model',
-          parts: [{ text: String(msg.text).slice(0, 1000) }]
+          parts: [{ text: String(msg.text).slice(0, 800) }]
         });
       }
     }
     contents.push({ role: 'user', parts: [{ text: prompt }] });
 
-    const payload = {
-      contents,
-      generationConfig: { temperature: 0.7, maxOutputTokens: 700 }
-    };
-
-    const endpoints = [
+    // Try fast minimal-thinking payload first; fallback to standard payload if rejected
+    const payloads = [
       {
-        name: 'gemini-3.5-flash-lite (AI Studio)',
-        url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
+        contents,
+        generationConfig: {
+          temperature: 0.6,
+          maxOutputTokens: 400,
+          thinkingConfig: { thinkingBudget: 0 }
+        }
       },
       {
-        name: 'gemini-3.5-flash (AI Studio)',
-        url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
-      },
-      {
-        name: 'gemini-2.5-flash (AI Studio)',
-        url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
+        contents,
+        generationConfig: {
+          temperature: 0.6,
+          maxOutputTokens: 400
+        }
       }
     ];
 
-    if (apiKey.startsWith('AQ.')) {
-      endpoints.push(
-        {
-          name: 'gemini-2.5-flash (Vertex Express v1)',
-          url: `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          headers: { 'Content-Type': 'application/json' }
-        },
-        {
-          name: 'gemini-2.0-flash (Vertex Express v1)',
-          url: `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          headers: { 'Content-Type': 'application/json' }
-        }
-      );
-    }
+    const model = 'gemini-3.5-flash-lite';
+    const headers = { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey };
 
-    const errors = [];
-    for (const ep of endpoints) {
-      try {
-        const upstream = await fetch(ep.url, {
-          method: 'POST',
-          headers: ep.headers,
-          body: JSON.stringify(payload)
-        });
-        if (upstream.ok) {
-          const data = await upstream.json();
-          const reply =
-            data &&
-            data.candidates &&
-            data.candidates[0] &&
-            data.candidates[0].content &&
-            data.candidates[0].content.parts &&
-            data.candidates[0].content.parts.map((p) => p.text || '').join('').trim();
-          if (reply) {
-            return res.status(200).json({ reply, provider: ep.name });
-          }
-        } else {
-          const txt = await upstream.text();
-          let msg = txt.slice(0, 180);
-          try {
-            const j = JSON.parse(txt);
-            if (j && j.error && j.error.message) msg = j.error.message;
-          } catch (e) {}
-          errors.push(`${ep.name}: HTTP ${upstream.status} - ${msg}`);
+    if (wantStream) {
+      let upstream = null;
+      let lastErr = '';
+      for (const pl of payloads) {
+        const r = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
+          { method: 'POST', headers, body: JSON.stringify(pl) }
+        );
+        if (r.ok && r.body) {
+          upstream = r;
+          break;
         }
-      } catch (e) {
-        errors.push(`${ep.name}: ${e.message}`);
+        lastErr = `HTTP ${r.status}: ${(await r.text()).slice(0, 180)}`;
       }
+
+      if (upstream) {
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache, no-transform');
+        res.setHeader('X-Accel-Buffering', 'no');
+
+        const reader = upstream.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith('data:')) continue;
+            const jsonStr = trimmed.slice(5).trim();
+            if (!jsonStr || jsonStr === '[DONE]') continue;
+            try {
+              const parsed = JSON.parse(jsonStr);
+              const parts = parsed?.candidates?.[0]?.content?.parts || [];
+              for (const p of parts) {
+                if (p.text) res.write(p.text);
+              }
+            } catch (e) {}
+          }
+        }
+        return res.end();
+      }
+      return res.status(502).json({ error: 'Gemini stream failed', details: lastErr });
     }
 
-    return res.status(502).json({
-      error: 'All Gemini endpoints rejected the API key.',
-      details: errors[0] || 'Unknown error'
-    });
+    // Non-streaming fallback
+    const r = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      { method: 'POST', headers, body: JSON.stringify(payloads[1]) }
+    );
+    if (!r.ok) {
+      return res.status(502).json({ error: 'Gemini API failed', details: `HTTP ${r.status}` });
+    }
+    const data = await r.json();
+    const reply = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
+    return res.status(200).json({ reply: reply || 'Please try asking again!' });
   } catch (err) {
     return res.status(500).json({ error: 'Internal server error', details: err.message });
   }

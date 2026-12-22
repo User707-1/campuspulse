@@ -1676,17 +1676,43 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
             body: JSON.stringify({
               prompt: clean,
               context,
-              history: state.aiHistory.slice(-8)
+              history: state.aiHistory.slice(-6),
+              stream: true
             })
           });
-          const data = await res.json().catch(() => ({}));
-          if (res.ok && data && data.reply) {
-            state.aiHistory.push({ role: 'user', text: clean });
-            state.aiHistory.push({ role: 'model', text: data.reply });
-            thinkingBubble.textContent = data.reply;
-            return;
+
+          if (res.ok && res.body) {
+            const contentType = res.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+              const data = await res.json().catch(() => ({}));
+              if (data && data.reply) {
+                state.aiHistory.push({ role: 'user', text: clean });
+                state.aiHistory.push({ role: 'model', text: data.reply });
+                thinkingBubble.textContent = data.reply;
+                return;
+              }
+            } else {
+              const reader = res.body.getReader();
+              const decoder = new TextDecoder();
+              let fullReply = '';
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                fullReply += decoder.decode(value, { stream: true });
+                if (fullReply) {
+                  thinkingBubble.textContent = fullReply;
+                  aiMessages.scrollTop = aiMessages.scrollHeight;
+                }
+              }
+              if (fullReply.trim()) {
+                state.aiHistory.push({ role: 'user', text: clean });
+                state.aiHistory.push({ role: 'model', text: fullReply.trim() });
+                return;
+              }
+            }
           }
-          liveError = data.details || data.error || `HTTP ${res.status}`;
+          const errData = await res.json().catch(() => ({}));
+          liveError = errData.details || errData.error || `HTTP ${res.status}`;
         } catch (err) {
           liveError = err.message || 'Network error';
         }
