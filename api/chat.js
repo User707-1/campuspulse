@@ -63,18 +63,18 @@ module.exports = async function handler(req, res) {
 
     const endpoints = [
       {
+        name: 'gemini-3.5-flash-lite (AI Studio)',
+        url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
+      },
+      {
+        name: 'gemini-3.5-flash (AI Studio)',
+        url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
+      },
+      {
         name: 'gemini-2.5-flash (AI Studio)',
         url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
-      },
-      {
-        name: 'gemini-2.5-flash-lite (AI Studio)',
-        url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
-      },
-      {
-        name: 'gemini-2.0-flash (AI Studio)',
-        url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
       }
     ];
