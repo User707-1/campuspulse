@@ -1653,6 +1653,7 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
         appendAiMessage('user', clean);
 
         const thinkingBubble = appendAiMessage('ai', 'Thinking...');
+        let liveError = '';
 
         // 1. Try live Vercel serverless Gemini endpoint (/api/chat)
         try {
@@ -1672,31 +1673,31 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
           const res = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: clean, context })
+            body: JSON.stringify({
+              prompt: clean,
+              context,
+              history: state.aiHistory.slice(-8)
+            })
           });
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.reply) {
-              thinkingBubble.textContent = data.reply;
-              return;
-            }
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data && data.reply) {
+            state.aiHistory.push({ role: 'user', text: clean });
+            state.aiHistory.push({ role: 'model', text: data.reply });
+            thinkingBubble.textContent = data.reply;
+            return;
           }
+          liveError = data.details || data.error || `HTTP ${res.status}`;
         } catch (err) {
-          // Fall back smoothly when opened offline or before Vercel deploy
+          liveError = err.message || 'Network error';
         }
 
-        // 2. Fallback to built-in instant engine + free Wikipedia summary
+        // 2. Fallback to built-in instant engine + surface exact live error so owner can see why
         const local = instantLocalReply(clean);
         if (local) {
-          thinkingBubble.textContent = local;
+          thinkingBubble.textContent = local + (liveError ? `\n\n[Live AI status: ${liveError}]` : '');
           return;
         }
-        const wikiAns = await lookupFreeStudySummary(clean);
-        if (wikiAns) {
-          thinkingBubble.textContent = wikiAns;
-        } else {
-          thinkingBubble.textContent = `Here's how I can help right away:\n• Website & personal stats: "Check my danger subjects", "Safe bunk formula", "My CGPA", "ATS tips"\n• Core CS/Math/Physics: Ask about Big-O, Deadlocks, DBMS/ACID, OOP, TCP/UDP, Thermodynamics, Calculus, or any textbook topic.\n• Quick Math: Type any expression like "25 * 14 + 80".`;
-        }
+        thinkingBubble.textContent = `⚠️ Live Gemini AI couldn't connect (${liveError}).\n\nCheck Vercel Settings → Environment Variables → GEMINI_API_KEY (make sure it's a valid Gemini API key from aistudio.google.com/apikey) and Redeploy.`;
       }
 
       document.getElementById('aiChatForm').addEventListener('submit', (e) => {
