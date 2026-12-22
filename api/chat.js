@@ -1,5 +1,5 @@
 // Vercel Serverless Function: /api/chat
-// Streams live Gemini 3.5 Flash-Lite responses word-by-word for instant feel.
+// Supports live streaming chat/resume rewrites + structured JSON quiz generation using gemini-3.5-flash-lite.
 
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -21,17 +21,49 @@ module.exports = async function handler(req, res) {
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    const prompt = String(body.prompt || '').trim().slice(0, 2000);
+    const prompt = String(body.prompt || '').trim().slice(0, 2200);
     const context = String(body.context || '').trim().slice(0, 1500);
     const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
-    const wantStream = body.stream !== false;
+    const mode = String(body.mode || 'chat');
+    const wantStream = body.stream !== false && mode !== 'quiz';
 
     if (!prompt) return res.status(400).json({ error: 'Prompt is required.' });
 
+    const model = 'gemini-3.5-flash-lite';
+    const headers = { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey };
+
+    // MODE: QUIZ (returns structured JSON for Cheat Sheet, Flashcards & MCQs)
+    if (mode === 'quiz') {
+      const quizPrompt =
+        'Convert the following student notes into a valid JSON object ONLY (no markdown fences) with two keys:\n' +
+        '1. "items": array of 5 objects with {"term": "short concept name", "def": "clear 1-sentence explanation"}\n' +
+        '2. "quiz": array of 4 MCQ objects with {"question": "...", "options": ["A", "B", "C", "D"], "answer": "exact matching option string"}\n\n' +
+        `Notes:\n${prompt}`;
+
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: quizPrompt }] }],
+            generationConfig: { temperature: 0.4, maxOutputTokens: 1000, responseMimeType: 'application/json' }
+          })
+        }
+      );
+      if (!r.ok) return res.status(502).json({ error: 'Quiz generation failed' });
+      const data = await r.json();
+      const rawText = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      const parsed = JSON.parse(cleaned);
+      return res.status(200).json(parsed);
+    }
+
+    // MODE: CHAT / RESUME (Streaming)
     const systemPrompt =
       'You are CampusAI, a fast, friendly AI assistant inside the CampusPulse student website. ' +
-      'Answer concisely in 2-5 short sentences unless the student explicitly asks for a detailed explanation. ' +
-      'Match their language (English or Hinglish).\n' +
+      'Format answers cleanly with Markdown (bold, bullets, and fenced code blocks when sharing code). ' +
+      'Keep answers crisp (2-6 short sentences unless asked for details). Match the student language (English or Hinglish).\n' +
       `Live Student Context: ${context}`;
 
     const contents = [
@@ -48,27 +80,10 @@ module.exports = async function handler(req, res) {
     }
     contents.push({ role: 'user', parts: [{ text: prompt }] });
 
-    // Try fast minimal-thinking payload first; fallback to standard payload if rejected
     const payloads = [
-      {
-        contents,
-        generationConfig: {
-          temperature: 0.6,
-          maxOutputTokens: 400,
-          thinkingConfig: { thinkingBudget: 0 }
-        }
-      },
-      {
-        contents,
-        generationConfig: {
-          temperature: 0.6,
-          maxOutputTokens: 400
-        }
-      }
+      { contents, generationConfig: { temperature: 0.6, maxOutputTokens: 550, thinkingConfig: { thinkingBudget: 0 } } },
+      { contents, generationConfig: { temperature: 0.6, maxOutputTokens: 550 } }
     ];
-
-    const model = 'gemini-3.5-flash-lite';
-    const headers = { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey };
 
     if (wantStream) {
       let upstream = null;
@@ -78,22 +93,16 @@ module.exports = async function handler(req, res) {
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
           { method: 'POST', headers, body: JSON.stringify(pl) }
         );
-        if (r.ok && r.body) {
-          upstream = r;
-          break;
-        }
+        if (r.ok && r.body) { upstream = r; break; }
         lastErr = `HTTP ${r.status}: ${(await r.text()).slice(0, 180)}`;
       }
-
       if (upstream) {
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
         res.setHeader('Cache-Control', 'no-cache, no-transform');
         res.setHeader('X-Accel-Buffering', 'no');
-
         const reader = upstream.body.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
-
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
@@ -107,8 +116,7 @@ module.exports = async function handler(req, res) {
             if (!jsonStr || jsonStr === '[DONE]') continue;
             try {
               const parsed = JSON.parse(jsonStr);
-              const parts = parsed?.candidates?.[0]?.content?.parts || [];
-              for (const p of parts) {
+              for (const p of (parsed?.candidates?.[0]?.content?.parts || [])) {
                 if (p.text) res.write(p.text);
               }
             } catch (e) {}
@@ -119,14 +127,11 @@ module.exports = async function handler(req, res) {
       return res.status(502).json({ error: 'Gemini stream failed', details: lastErr });
     }
 
-    // Non-streaming fallback
     const r = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       { method: 'POST', headers, body: JSON.stringify(payloads[1]) }
     );
-    if (!r.ok) {
-      return res.status(502).json({ error: 'Gemini API failed', details: `HTTP ${r.status}` });
-    }
+    if (!r.ok) return res.status(502).json({ error: 'Gemini API failed', details: `HTTP ${r.status}` });
     const data = await r.json();
     const reply = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
     return res.status(200).json({ reply: reply || 'Please try asking again!' });

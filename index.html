@@ -3,7 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CampusPulse — Student Productivity, Bunk Planner, CGPA, ATS Resume & AI Study Hub</title>
+  <title>CampusPulse — All-in-One Student Hub, Attendance, CGPA, Focus &amp; Live AI</title>
+  <meta name="description" content="Zero-login student productivity hub: Attendance & Safe Bunk Tracker, Weekly Timetable, Exam Countdown, Pomodoro Timer, CGPA Planner, ATS Resume Roaster, Notes-to-Quiz & Live CampusAI." />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta property="og:title" content="CampusPulse — Student Productivity &amp; Live AI Hub" />
+  <meta property="og:description" content="Track safe bunks, plan target CGPA, roast your ATS resume, turn notes into quizzes, and ask CampusAI — 100% free, zero login." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CampusPulse — All-in-One Student Hub" />
+  <meta name="twitter:description" content="Safe Bunk Tracker, Timetable, Exam Countdown, CGPA Planner, ATS Resume Roaster &amp; Live CampusAI." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M32 16L12 26l20 10 20-10-20-10zm-12 16v10c0 4 5.4 8 12 8s12-4 12-8V32l-12 6-12-6z' fill='white'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -13,17 +23,7 @@
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-              900: '#312e81'
-            }
-          }
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
         }
       }
     };
@@ -38,10 +38,7 @@
       transform-style: preserve-3d;
     }
     .flashcard-inner.is-flipped { transform: rotateY(180deg); }
-    .flashcard-face {
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-    }
+    .flashcard-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
     .flashcard-back { transform: rotateY(180deg); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -50,42 +47,55 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade-up { animation: fadeSlideUp 0.25s ease-out forwards; }
+    .ai-md p { margin-bottom: 0.4rem; }
+    .ai-md p:last-child { margin-bottom: 0; }
+    .ai-md ul, .ai-md ol { padding-left: 1.1rem; margin: 0.35rem 0; }
+    .ai-md ul { list-style-type: disc; }
+    .ai-md ol { list-style-type: decimal; }
+    .ai-md li { margin-bottom: 0.2rem; }
+    .ai-md code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased min-h-screen flex flex-col">
 
   <!-- Top Navigation -->
   <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 shrink-0">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm">
           <i data-lucide="graduation-cap" class="w-5 h-5"></i>
         </div>
-        <div>
+        <div class="leading-tight">
           <span class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">Campus<span class="text-indigo-600 dark:text-indigo-400">Pulse</span></span>
-          <span class="hidden sm:inline-block ml-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Zero Login</span>
+          <span class="hidden lg:inline-block ml-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">v2 Pro</span>
         </div>
       </div>
 
       <!-- Desktop Tabs -->
       <nav id="desktopNav" class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl" aria-label="Main navigation">
-        <button data-tab="attendance" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
+        <button data-tab="attendance" class="nav-tab px-3 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-1.5">
           <i data-lucide="calendar-check" class="w-4 h-4"></i> Attendance
         </button>
-        <button data-tab="cgpa" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
-          <i data-lucide="calculator" class="w-4 h-4"></i> CGPA Planner
+        <button data-tab="planner" class="nav-tab px-3 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="timer" class="w-4 h-4"></i> Focus &amp; Exams
         </button>
-        <button data-tab="resume" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
+        <button data-tab="cgpa" class="nav-tab px-3 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-1.5">
+          <i data-lucide="calculator" class="w-4 h-4"></i> CGPA
+        </button>
+        <button data-tab="resume" class="nav-tab px-3 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-1.5">
           <i data-lucide="file-search" class="w-4 h-4"></i> ATS Roaster
         </button>
-        <button data-tab="study" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
+        <button data-tab="study" class="nav-tab px-3 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition-all flex items-center gap-1.5">
           <i data-lucide="sparkles" class="w-4 h-4"></i> Notes to Quiz
         </button>
       </nav>
 
       <!-- Right Actions -->
-      <div class="flex items-center gap-2">
-        <button id="openAiTopBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5">
+        <button id="openBackupModalBtn" title="Backup &amp; Restore Data" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+          <i data-lucide="database" class="w-4 h-4"></i>
+        </button>
+        <button id="openAiTopBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
           <i data-lucide="bot" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Ask AI</span>
         </button>
@@ -101,6 +111,9 @@
       <button data-tab="attendance" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
         <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> Attendance
       </button>
+      <button data-tab="planner" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+        <i data-lucide="timer" class="w-3.5 h-3.5"></i> Focus &amp; Exams
+      </button>
       <button data-tab="cgpa" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
         <i data-lucide="calculator" class="w-3.5 h-3.5"></i> CGPA
       </button>
@@ -114,19 +127,19 @@
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 pb-24">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 pb-20">
 
     <!-- ==================== TAB 1: ATTENDANCE & SAFE BUNK ==================== -->
     <section id="tab-attendance" class="tab-panel space-y-6 animate-fade-up">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Attendance &amp; Safe Bunk Tracker</h1>
-          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Track classes locally in your browser. Know exactly how many lectures you can safely bunk or must attend.</p>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Track classes locally with zero login. Know how many lectures you can safely bunk or must attend.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
           <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5">
             <label for="targetAttendanceInput" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Target:</label>
-            <input id="targetAttendanceInput" type="number" min="50" max="99" value="75" class="w-12 text-sm font-bold text-indigo-600 dark:text-indigo-400 bg-transparent focus:outline-none text-center" />
+            <input id="targetAttendanceInput" type="number" min="50" max="99" value="75" class="w-11 text-sm font-bold text-indigo-600 dark:text-indigo-400 bg-transparent focus:outline-none text-center" />
             <span class="text-xs font-bold text-slate-400">%</span>
           </div>
           <button id="shareBunkBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
@@ -136,6 +149,18 @@
             <i data-lucide="plus" class="w-4 h-4"></i> Add Subject
           </button>
         </div>
+      </div>
+
+      <!-- Today's Timetable Quick Strip -->
+      <div class="bg-gradient-to-r from-indigo-600/10 via-violet-600/10 to-emerald-600/10 dark:from-indigo-950/60 dark:via-violet-950/50 dark:to-slate-900 border border-indigo-200/70 dark:border-indigo-900/70 rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h2 id="todayClassesHeading" class="font-bold text-sm">Today's Classes</h2>
+          </div>
+          <button id="jumpToTimetableBtn" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Edit Weekly Timetable →</button>
+        </div>
+        <div id="todayClassesStrip" class="flex flex-wrap gap-2"></div>
       </div>
 
       <!-- KPI Summary Row -->
@@ -182,7 +207,93 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: CGPA & TARGET GRADE PLANNER ==================== -->
+    <!-- ==================== TAB 2: FOCUS TIMER, EXAMS & TIMETABLE ==================== -->
+    <section id="tab-planner" class="tab-panel hidden space-y-6 animate-fade-up">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Focus Timer, Exam Countdown &amp; Timetable</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Stay locked in with Pomodoro sprints, track upcoming exam deadlines, and organize your weekly schedule.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Pomodoro Focus Timer -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="flame" class="w-5 h-5 text-amber-500"></i>
+              <h2 class="font-bold text-base">Pomodoro Study Timer</h2>
+            </div>
+            <span id="pomodoroSessionsBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">0 Sessions Done</span>
+          </div>
+
+          <div class="flex items-center justify-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+            <button data-pomo-mode="focus" class="pomo-mode-btn flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300">Focus (25m)</button>
+            <button data-pomo-mode="short" class="pomo-mode-btn flex-1 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">Short Break (5m)</button>
+            <button data-pomo-mode="long" class="pomo-mode-btn flex-1 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">Long Break (15m)</button>
+          </div>
+
+          <div class="text-center py-3">
+            <p id="pomoTimeDisplay" class="text-6xl font-extrabold tracking-tight tabular-nums text-indigo-600 dark:text-indigo-400">25:00</p>
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-4">
+              <div id="pomoProgressBar" class="h-full bg-indigo-600 transition-all duration-500" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-3">
+            <button id="pomoStartPauseBtn" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+              <i data-lucide="play" class="w-4 h-4"></i> Start Focus
+            </button>
+            <button id="pomoResetBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">Reset</button>
+          </div>
+        </div>
+
+        <!-- Exam Countdown -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="alarm-clock" class="w-5 h-5 text-rose-500"></i>
+              <h2 class="font-bold text-base">Exam Countdown</h2>
+            </div>
+            <span class="text-xs text-slate-500">Auto-sorted by date</span>
+          </div>
+
+          <form id="addExamForm" class="grid grid-cols-12 gap-2">
+            <input id="examTitleInput" type="text" required placeholder="e.g., DSA Mid-Sem" class="col-span-6 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input id="examDateInput" type="date" required class="col-span-4 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" class="col-span-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Add</button>
+          </form>
+
+          <div id="examsList" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Weekly Timetable -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base">Weekly College Timetable</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Classes added here appear automatically in "Today's Classes" on the Attendance tab.</p>
+          </div>
+          <div class="flex flex-wrap gap-1" id="timetableDayTabs">
+            <button data-day="1" class="tt-day-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">Mon</button>
+            <button data-day="2" class="tt-day-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">Tue</button>
+            <button data-day="3" class="tt-day-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">Wed</button>
+            <button data-day="4" class="tt-day-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">Thu</button>
+            <button data-day="5" class="tt-day-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">Fri</button>
+            <button data-day="6" class="tt-day-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">Sat</button>
+          </div>
+        </div>
+
+        <form id="addSlotForm" class="grid grid-cols-12 gap-2">
+          <input id="slotTimeInput" type="text" required placeholder="09:00 AM" class="col-span-4 sm:col-span-3 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="slotSubjectInput" type="text" required placeholder="Subject name (match Attendance subject for 1-tap sync)" class="col-span-6 sm:col-span-7 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="submit" class="col-span-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition">+ Add</button>
+        </form>
+
+        <div id="timetableSlotsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CGPA & TARGET GRADE PLANNER ==================== -->
     <section id="tab-cgpa" class="tab-panel hidden space-y-6 animate-fade-up">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
@@ -195,7 +306,6 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Course Table -->
         <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
           <div class="flex items-center justify-between mb-4">
             <h2 class="font-bold text-base">Current Semester Courses</h2>
@@ -204,7 +314,6 @@
           <div id="coursesContainer" class="space-y-2.5"></div>
         </div>
 
-        <!-- Results + Target Simulator -->
         <div class="space-y-4">
           <div class="bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-2xl p-5 shadow-md">
             <div class="flex justify-between items-start">
@@ -220,11 +329,11 @@
             <div class="mt-4 pt-4 border-t border-white/20 grid grid-cols-2 gap-3">
               <div>
                 <label for="prevCgpaInput" class="block text-[11px] font-medium text-indigo-100">Previous CGPA</label>
-                <input id="prevCgpaInput" type="number" step="0.01" min="0" max="10" value="8.20" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-white/15 border border-white/25 text-white text-sm font-semibold placeholder-indigo-200 focus:outline-none focus:ring-2 focus:ring-white/50" />
+                <input id="prevCgpaInput" type="number" step="0.01" min="0" max="10" value="8.20" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-white/15 border border-white/25 text-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-white/50" />
               </div>
               <div>
                 <label for="prevCreditsInput" class="block text-[11px] font-medium text-indigo-100">Prev. Credits</label>
-                <input id="prevCreditsInput" type="number" step="1" min="0" max="300" value="40" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-white/15 border border-white/25 text-white text-sm font-semibold placeholder-indigo-200 focus:outline-none focus:ring-2 focus:ring-white/50" />
+                <input id="prevCreditsInput" type="number" step="1" min="0" max="300" value="40" class="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-white/15 border border-white/25 text-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-white/50" />
               </div>
             </div>
           </div>
@@ -250,12 +359,12 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: ATS RESUME ROASTER & FIXER ==================== -->
+    <!-- ==================== TAB 4: ATS RESUME ROASTER & AI REWRITER ==================== -->
     <section id="tab-resume" class="tab-panel hidden space-y-6 animate-fade-up">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">ATS Resume Analyzer &amp; Roaster</h1>
-          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Instant ATS score, missing JD keywords, and bullet rewrites. Switch to Brutal Roast Mode if you dare.</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">ATS Resume Analyzer &amp; AI Roaster</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Instant ATS score + live Gemini AI bullet rewrites in Professional or Brutal Roast mode.</p>
         </div>
         <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start sm:self-auto">
           <button id="modeProBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300">Professional Mode</button>
@@ -264,7 +373,6 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Input Column -->
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label for="resumeTextInput" class="font-bold text-sm">Your Resume Text</label>
@@ -274,20 +382,24 @@
               <input id="resumeFileInput" type="file" accept=".txt,.md" class="hidden" />
             </div>
           </div>
-          <textarea id="resumeTextInput" rows="9" placeholder="Paste your resume text here (Education, Projects, Experience, Skills)..." class="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+          <textarea id="resumeTextInput" rows="8" placeholder="Paste your resume text here..." class="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
 
           <div>
-            <label for="jdTextInput" class="block font-bold text-sm mb-1.5">Target Job Description <span class="text-xs font-normal text-slate-400">(Optional — boosts keyword check)</span></label>
-            <textarea id="jdTextInput" rows="3" placeholder="Paste internship/job requirements (e.g., React, Python, SQL, REST APIs, Git)..." class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+            <label for="jdTextInput" class="block font-bold text-sm mb-1.5">Target Job Description <span class="text-xs font-normal text-slate-400">(Optional)</span></label>
+            <textarea id="jdTextInput" rows="2" placeholder="Paste internship/job skills (e.g., React, Python, SQL, REST APIs)..." class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
           </div>
 
-          <button id="analyzeResumeBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
-            <i data-lucide="scan-search" class="w-4 h-4"></i> Analyze Resume Now
-          </button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="analyzeResumeBtn" class="py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 hover:opacity-90 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+              <i data-lucide="scan-search" class="w-4 h-4"></i> Instant ATS Scan
+            </button>
+            <button id="aiDeepResumeBtn" class="py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> Deep AI Rewrite
+            </button>
+          </div>
         </div>
 
-        <!-- Output Column -->
-        <div id="resumeResultPanel" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-5">
+        <div id="resumeResultPanel" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-4">
           <div class="flex items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
               <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">ATS Compatibility Score</p>
@@ -295,20 +407,24 @@
                 <span id="atsScoreValue" class="text-4xl font-extrabold text-indigo-600 dark:text-indigo-400">--</span>
                 <span class="text-sm font-semibold text-slate-400">/ 100</span>
               </div>
-              <p id="atsVerdictTag" class="text-xs font-semibold mt-1 text-slate-600 dark:text-slate-300">Click "Analyze Resume Now" to scan</p>
+              <p id="atsVerdictTag" class="text-xs font-semibold mt-1 text-slate-600 dark:text-slate-300">Click Instant ATS Scan or Deep AI Rewrite</p>
             </div>
             <button id="copyRoastBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Result
             </button>
           </div>
 
-          <!-- Sub-metrics -->
           <div id="atsBreakdownBars" class="space-y-2.5"></div>
-
-          <!-- Feedback & Rewrites -->
           <div id="atsFeedbackList" class="space-y-2.5 text-sm"></div>
 
-          <!-- Missing Keywords -->
+          <!-- Live Gemini Deep AI Output -->
+          <div id="aiResumeBox" class="hidden p-4 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-2">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Live Gemini AI Feedback &amp; Rewrites
+            </p>
+            <div id="aiResumeContent" class="ai-md text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-200"></div>
+          </div>
+
           <div id="atsKeywordsBox" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800">
             <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">JD Keyword Match</p>
             <div id="atsKeywordPills" class="flex flex-wrap gap-1.5"></div>
@@ -317,12 +433,12 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: NOTES TO QUIZ & FLASHCARDS ==================== -->
+    <!-- ==================== TAB 5: NOTES TO QUIZ & FLASHCARDS ==================== -->
     <section id="tab-study" class="tab-panel hidden space-y-6 animate-fade-up">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Notes-to-Quiz &amp; Revision Studio</h1>
-          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Paste any lecture notes or pick a topic to generate a cheat sheet, flip flashcards, and an instant MCQ quiz.</p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Notes-to-Quiz &amp; AI Revision Studio</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Paste any lecture notes to generate a cheat sheet, flip flashcards, and an exam-ready MCQ quiz.</p>
         </div>
         <div class="flex flex-wrap gap-1.5">
           <button data-sample-note="dsa" class="sample-note-btn px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-indigo-500 transition">DSA: Big-O</button>
@@ -333,16 +449,21 @@
 
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
         <label for="studyNotesInput" class="block font-bold text-sm">Lecture Notes / Topic Text</label>
-        <textarea id="studyNotesInput" rows="5" placeholder="Paste your notes here (use 'Term: definition' or clear sentences for best flashcards and quizzes)..." class="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        <textarea id="studyNotesInput" rows="5" placeholder="Paste any messy lecture notes, textbook paragraph, or syllabus topic here..." class="w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
             <button data-study-view="cheatsheet" class="study-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300">Cheat Sheet</button>
             <button data-study-view="flashcards" class="study-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">Flashcards</button>
             <button data-study-view="quiz" class="study-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400">MCQ Quiz</button>
           </div>
-          <button id="generateStudyPackBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition flex items-center gap-1.5">
-            <i data-lucide="wand-2" class="w-4 h-4"></i> Generate Revision Pack
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="generateStudyPackBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 hover:opacity-90 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-4 h-4"></i> Instant Pack
+            </button>
+            <button id="aiStudyPackBtn" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> AI Smart Pack
+            </button>
+          </div>
         </div>
       </div>
 
@@ -397,6 +518,23 @@
     </section>
   </main>
 
+  <!-- Branded Professional Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 backdrop-blur-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-800 dark:text-slate-200">CampusPulse</span>
+        <span>&middot;</span>
+        <span>Built by <strong class="text-indigo-600 dark:text-indigo-400">Shivansh Gupta</strong></span>
+        <span>&middot;</span>
+        <span>100% Privacy-First (Local Data)</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button id="footerBackupBtn" class="hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold transition">Backup / Restore</button>
+        <button id="footerShareSiteBtn" class="hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold transition">Share CampusPulse</button>
+      </div>
+    </div>
+  </footer>
+
   <!-- ==================== MODALS ==================== -->
 
   <!-- Add / Edit Subject Modal -->
@@ -410,7 +548,7 @@
         <input type="hidden" id="editSubjectId" value="" />
         <div>
           <label for="subNameInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Subject Name</label>
-          <input id="subNameInput" type="text" required placeholder="e.g., Data Structures & Algorithms" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="subNameInput" type="text" required placeholder="e.g., Data Structures &amp; Algorithms" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -451,14 +589,33 @@
     </div>
   </div>
 
+  <!-- Backup / Restore Modal -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg">Backup &amp; Restore Your Data</h3>
+        <button id="closeBackupModalBtn" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-slate-600 dark:text-slate-400">Your subjects, timetable, exams, and CGPA courses are saved in this browser. Export a backup file anytime to transfer to another phone or laptop.</p>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button id="exportJsonBtn" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition flex items-center justify-center gap-1.5">
+          <i data-lucide="download" class="w-4 h-4"></i> Export JSON
+        </button>
+        <label for="importJsonInput" class="cursor-pointer py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold transition flex items-center justify-center gap-1.5">
+          <i data-lucide="upload" class="w-4 h-4"></i> Import JSON
+        </label>
+        <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== AI DOUBT ASSISTANT DRAWER ==================== -->
   <button id="floatingAiBtn" aria-label="Open CampusAI Doubt Assistant" class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-lg shadow-indigo-500/30 flex items-center gap-2 transition transform hover:scale-105">
     <i data-lucide="bot" class="w-5 h-5"></i>
     <span>CampusAI Doubt Solver</span>
   </button>
 
-  <aside id="aiDrawer" class="fixed bottom-5 right-5 z-50 hidden w-[calc(100vw-2.5rem)] sm:w-96 h-[540px] max-h-[82vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-    <!-- Header -->
+  <aside id="aiDrawer" class="fixed bottom-5 right-5 z-50 hidden w-[calc(100vw-2.5rem)] sm:w-[410px] h-[560px] max-h-[84vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
     <div class="px-4 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between">
       <div class="flex items-center gap-2">
         <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
@@ -466,7 +623,7 @@
         </div>
         <div>
           <h3 class="font-bold text-sm leading-tight">CampusAI Assistant</h3>
-          <p id="aiModeLabel" class="text-[11px] text-indigo-100">Powered by Live Gemini AI</p>
+          <p id="aiModeLabel" class="text-[11px] text-indigo-100">Live Streaming Gemini AI</p>
         </div>
       </div>
       <div class="flex items-center gap-1">
@@ -475,20 +632,20 @@
       </div>
     </div>
 
-    <!-- Chat Messages -->
     <div id="aiMessages" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm bg-slate-50/70 dark:bg-slate-950/40"></div>
 
-    <!-- Quick Chips -->
     <div class="px-3 py-2 border-t border-slate-100 dark:border-slate-800 flex gap-1.5 overflow-x-auto no-scrollbar bg-white dark:bg-slate-900">
       <button data-ai-prompt="Check my danger subjects" class="ai-chip shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 hover:opacity-80">Check my danger subjects</button>
-      <button data-ai-prompt="How is safe bunk calculated?" class="ai-chip shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:opacity-80">Safe bunk formula?</button>
-      <button data-ai-prompt="Explain Big-O notation simply" class="ai-chip shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:opacity-80">Explain Big-O</button>
+      <button data-ai-prompt="Write binary search in Python with complexity" class="ai-chip shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:opacity-80">Binary Search code</button>
+      <button data-ai-prompt="Give me a 1-day exam revision plan" class="ai-chip shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:opacity-80">1-day exam plan</button>
       <button data-ai-prompt="Tips for 90+ ATS resume score" class="ai-chip shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:opacity-80">90+ ATS tips</button>
     </div>
 
-    <!-- Input Form -->
-    <form id="aiChatForm" class="p-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2">
-      <input id="aiChatInput" type="text" autocomplete="off" placeholder="Ask about website or any study doubt..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+    <form id="aiChatForm" class="p-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-1.5">
+      <button type="button" id="voiceMicBtn" title="Voice input" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+        <i data-lucide="mic" class="w-4 h-4"></i>
+      </button>
+      <input id="aiChatInput" type="text" autocomplete="off" placeholder="Ask about website or any study doubt..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
       <button type="submit" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition shrink-0">
         <i data-lucide="send" class="w-4 h-4"></i>
       </button>
@@ -498,29 +655,99 @@
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
 
-  <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     (function () {
       'use strict';
 
-      // ---------- SAFE STORAGE HELPERS ----------
+      // ---------- SAFE STORAGE ----------
       function loadStore(key, fallback) {
         try {
           const raw = localStorage.getItem(key);
           return raw ? JSON.parse(raw) : fallback;
-        } catch (e) {
-          return fallback;
-        }
+        } catch (e) { return fallback; }
       }
       function saveStore(key, value) {
-        try {
-          localStorage.setItem(key, JSON.stringify(value));
-        } catch (e) {
-          // Ignore storage quota / sandbox restrictions
-        }
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
       }
 
-      // ---------- CLIPBOARD HELPER ----------
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // ---------- SAFE MARKDOWN RENDERER (WITH COPY CODE BUTTON) ----------
+      function renderMarkdownSafe(mdText) {
+        const blocks = [];
+        let safe = escapeHtml(mdText);
+
+        // Extract fenced code blocks first
+        safe = safe.replace(/```([a-zA-Z0-9+#_-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+          const idx = blocks.length;
+          const cleanCode = code.trim();
+          blocks.push(
+            `<div class="my-2 rounded-xl overflow-hidden border border-slate-700 bg-slate-900 text-slate-100">` +
+            `<div class="flex items-center justify-between px-3 py-1.5 bg-slate-800 text-[10px] font-bold uppercase tracking-wider text-slate-300">` +
+            `<span>${lang || 'code'}</span>` +
+            `<button type="button" data-copy-code="${idx}" class="copy-code-btn text-indigo-300 hover:text-white transition">Copy</button>` +
+            `</div>` +
+            `<pre class="p-3 overflow-x-auto text-xs leading-relaxed"><code>${cleanCode}</code></pre>` +
+            `</div>`
+          );
+          return `%%CODEBLOCK_${idx}%%`;
+        });
+
+        // Inline formatting
+        safe = safe
+          .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-indigo-700 dark:text-indigo-300">$1</code>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold">$1</strong>')
+          .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+        // Line-level formatting
+        const lines = safe.split('\n');
+        let html = '';
+        let inUl = false;
+        let inOl = false;
+
+        function closeLists() {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (inOl) { html += '</ol>'; inOl = false; }
+        }
+
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t) { closeLists(); continue; }
+          if (/^%%CODEBLOCK_\d+%%$/.test(t)) {
+            closeLists();
+            html += t;
+          } else if (/^###\s+(.+)/.test(t)) {
+            closeLists();
+            html += `<p class="font-bold text-indigo-600 dark:text-indigo-400 mt-1.5">${t.replace(/^###\s+/, '')}</p>`;
+          } else if (/^[-*•]\s+(.+)/.test(t)) {
+            if (inOl) { html += '</ol>'; inOl = false; }
+            if (!inUl) { html += '<ul>'; inUl = true; }
+            html += `<li>${t.replace(/^[-*•]\s+/, '')}</li>`;
+          } else if (/^\d+\.\s+(.+)/.test(t)) {
+            if (inUl) { html += '</ul>'; inUl = false; }
+            if (!inOl) { html += '<ol>'; inOl = true; }
+            html += `<li>${t.replace(/^\d+\.\s+/, '')}</li>`;
+          } else {
+            closeLists();
+            html += `<p>${t}</p>`;
+          }
+        }
+        closeLists();
+
+        blocks.forEach((b, i) => {
+          html = html.replace(`%%CODEBLOCK_${i}%%`, b);
+        });
+        return html;
+      }
+
+      // ---------- CLIPBOARD & TOAST ----------
       function copyText(text, successMsg) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(
@@ -541,19 +768,13 @@
         try {
           document.execCommand('copy');
           showToast(successMsg || 'Copied to clipboard!');
-        } catch (e) {
-          showToast('Could not copy automatically.', 'error');
-        }
+        } catch (e) { showToast('Could not copy automatically.', 'error'); }
         document.body.removeChild(ta);
       }
-
-      // ---------- TOAST NOTIFICATIONS ----------
       function showToast(message, type) {
         const container = document.getElementById('toastContainer');
         const el = document.createElement('div');
-        const bg = type === 'error'
-          ? 'bg-rose-600 text-white'
-          : 'bg-slate-900 dark:bg-indigo-600 text-white';
+        const bg = type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 dark:bg-indigo-600 text-white';
         el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg ${bg} animate-fade-up`;
         el.textContent = message;
         container.appendChild(el);
@@ -564,32 +785,61 @@
         }, 2400);
       }
 
-      // ---------- DEFAULT DATA ----------
+      // ---------- WEB AUDIO CHIME (FOR POMODORO) ----------
+      function playChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.72);
+        } catch (e) {}
+      }
+
+      // ---------- DEFAULTS ----------
       const DEFAULT_SUBJECTS = [
         { id: 'sub-1', name: 'Data Structures & Algorithms', attended: 22, total: 26 },
         { id: 'sub-2', name: 'Engineering Physics', attended: 14, total: 21 },
         { id: 'sub-3', name: 'Linear Algebra & Calculus', attended: 19, total: 24 },
         { id: 'sub-4', name: 'Computer Organization', attended: 16, total: 18 }
       ];
-
       const DEFAULT_COURSES = [
         { id: 'c-1', name: 'Data Structures', credits: 4, grade: 9 },
         { id: 'c-2', name: 'Engineering Physics', credits: 4, grade: 8 },
         { id: 'c-3', name: 'Discrete Mathematics', credits: 3, grade: 9 },
         { id: 'c-4', name: 'Programming Lab', credits: 2, grade: 10 }
       ];
-
-      const GRADE_OPTIONS = [
-        { label: 'O (10)', value: 10 },
-        { label: 'A+ (9)', value: 9 },
-        { label: 'A (8)', value: 8 },
-        { label: 'B+ (7)', value: 7 },
-        { label: 'B (6)', value: 6 },
-        { label: 'C (5)', value: 5 },
-        { label: 'P (4)', value: 4 },
-        { label: 'F (0)', value: 0 }
+      const DEFAULT_TIMETABLE = {
+        1: [{ id: 't1', time: '09:00 AM', subject: 'Data Structures & Algorithms' }, { id: 't2', time: '11:00 AM', subject: 'Engineering Physics' }],
+        2: [{ id: 't3', time: '10:00 AM', subject: 'Linear Algebra & Calculus' }, { id: 't4', time: '02:00 PM', subject: 'Computer Organization' }],
+        3: [{ id: 't5', time: '09:00 AM', subject: 'Data Structures & Algorithms' }, { id: 't6', time: '11:00 AM', subject: 'Linear Algebra & Calculus' }],
+        4: [{ id: 't7', time: '10:00 AM', subject: 'Engineering Physics' }, { id: 't8', time: '02:00 PM', subject: 'Computer Organization' }],
+        5: [{ id: 't9', time: '09:00 AM', subject: 'Data Structures & Algorithms' }, { id: 't10', time: '11:00 AM', subject: 'Engineering Physics' }],
+        6: [{ id: 't11', time: '10:00 AM', subject: 'Linear Algebra & Calculus' }]
+      };
+      function getFutureDateStr(daysAhead) {
+        const d = new Date();
+        d.setDate(d.getDate() + daysAhead);
+        return d.toISOString().slice(0, 10);
+      }
+      const DEFAULT_EXAMS = [
+        { id: 'ex-1', title: 'DSA Mid-Sem Exam', date: getFutureDateStr(5) },
+        { id: 'ex-2', title: 'Engineering Physics Quiz', date: getFutureDateStr(12) }
       ];
-
+      const GRADE_OPTIONS = [
+        { label: 'O (10)', value: 10 }, { label: 'A+ (9)', value: 9 }, { label: 'A (8)', value: 8 },
+        { label: 'B+ (7)', value: 7 }, { label: 'B (6)', value: 6 }, { label: 'C (5)', value: 5 },
+        { label: 'P (4)', value: 4 }, { label: 'F (0)', value: 0 }
+      ];
       const SAMPLE_RESUME = `Aarav Sharma | B.Tech Computer Science
 Email: aarav.sharma@example.com | GitHub: github.com/aarav | LinkedIn: linkedin.com/in/aarav
 
@@ -630,13 +880,23 @@ Entropy: A quantitative measure of disorder or the number of microscopic configu
 Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1 - (T_cold / T_hot) with temperatures in Kelvin.`
       };
 
-      // ---------- APP STATE ----------
+      // ---------- STATE ----------
+      const todayWeekday = Math.min(6, Math.max(1, new Date().getDay() || 1));
       const state = {
         activeTab: 'attendance',
-        theme: loadStore('cp_theme', 'light'),
+        theme: loadStore('cp_theme', 'dark'),
         targetAttendance: loadStore('cp_target_att', 75),
         subjects: loadStore('cp_subjects', DEFAULT_SUBJECTS),
         courses: loadStore('cp_courses', DEFAULT_COURSES),
+        timetable: loadStore('cp_timetable', DEFAULT_TIMETABLE),
+        selectedDay: todayWeekday,
+        exams: loadStore('cp_exams', DEFAULT_EXAMS),
+        pomoSessions: loadStore('cp_pomo_sessions', 0),
+        pomoMode: 'focus',
+        pomoDuration: 25 * 60,
+        pomoRemaining: 25 * 60,
+        pomoRunning: false,
+        pomoInterval: null,
         resumeMode: 'pro',
         studySubtab: 'cheatsheet',
         studyPack: { bullets: [], cards: [], quiz: [] },
@@ -650,27 +910,19 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
 
       // ---------- THEME ----------
       function applyTheme() {
-        const html = document.documentElement;
-        if (state.theme === 'dark') {
-          html.classList.add('dark');
-        } else {
-          html.classList.remove('dark');
-        }
+        document.documentElement.classList.toggle('dark', state.theme === 'dark');
         saveStore('cp_theme', state.theme);
         if (attendanceChartInstance) renderAttendanceChart();
       }
-
       document.getElementById('themeToggleBtn').addEventListener('click', () => {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         applyTheme();
       });
 
-      // ---------- NAVIGATION TABS ----------
+      // ---------- TABS ----------
       function switchTab(tabName) {
         state.activeTab = tabName;
-        document.querySelectorAll('.tab-panel').forEach((p) => {
-          p.classList.toggle('hidden', p.id !== `tab-${tabName}`);
-        });
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${tabName}`));
         document.querySelectorAll('.nav-tab').forEach((btn) => {
           const active = btn.dataset.tab === tabName;
           btn.classList.toggle('bg-white', active);
@@ -681,59 +933,71 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
           btn.classList.toggle('text-slate-600', !active);
           btn.classList.toggle('dark:text-slate-400', !active);
         });
-        if (tabName === 'attendance') {
-          setTimeout(renderAttendanceChart, 50);
-        }
+        if (tabName === 'attendance') setTimeout(renderAttendanceChart, 50);
       }
+      document.querySelectorAll('.nav-tab').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.getElementById('jumpToTimetableBtn').addEventListener('click', () => switchTab('planner'));
 
-      document.querySelectorAll('.nav-tab').forEach((btn) => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      // ==================== MODULE 1: ATTENDANCE & SAFE BUNK ====================
+      // ==================== MODULE 1: ATTENDANCE & TODAY'S CLASSES ====================
       function calcAttendanceStats(attended, total, targetPct) {
         const pct = total > 0 ? (attended / total) * 100 : 100;
         const t = Math.min(99, Math.max(50, Number(targetPct) || 75)) / 100;
-        if (total === 0) {
-          return { pct: 100, status: 'safe', safeBunks: 0, mustAttend: 0, text: 'No classes held yet' };
-        }
+        if (total === 0) return { pct: 100, status: 'safe', safeBunks: 0, mustAttend: 0, text: 'No classes held yet' };
         if (pct >= t * 100) {
           const safeBunks = Math.max(0, Math.floor((attended - t * total) / t));
           return {
-            pct,
-            status: safeBunks > 0 ? 'safe' : 'edge',
-            safeBunks,
-            mustAttend: 0,
-            text: safeBunks > 0
-              ? `Safe to bunk ${safeBunks} ${safeBunks === 1 ? 'class' : 'classes'}`
-              : 'On the edge — attend next class'
-          };
-        } else {
-          const mustAttend = Math.max(1, Math.ceil((t * total - attended) / (1 - t)));
-          return {
-            pct,
-            status: 'danger',
-            safeBunks: 0,
-            mustAttend,
-            text: `Attend next ${mustAttend} ${mustAttend === 1 ? 'class' : 'classes'} continuously`
+            pct, status: safeBunks > 0 ? 'safe' : 'edge', safeBunks, mustAttend: 0,
+            text: safeBunks > 0 ? `Safe to bunk ${safeBunks} ${safeBunks === 1 ? 'class' : 'classes'}` : 'On the edge — attend next class'
           };
         }
+        const mustAttend = Math.max(1, Math.ceil((t * total - attended) / (1 - t)));
+        return { pct, status: 'danger', safeBunks: 0, mustAttend, text: `Attend next ${mustAttend} ${mustAttend === 1 ? 'class' : 'classes'} continuously` };
       }
+
+      function renderTodayStrip() {
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const dIdx = new Date().getDay();
+        document.getElementById('todayClassesHeading').textContent = `Today's Classes (${dayNames[dIdx]})`;
+        const strip = document.getElementById('todayClassesStrip');
+        const slots = state.timetable[dIdx] || [];
+        if (!slots.length) {
+          strip.innerHTML = `<span class="text-xs text-slate-600 dark:text-slate-400">No classes scheduled for ${dayNames[dIdx]} — enjoy your day or add classes in Focus &amp; Exams!</span>`;
+          return;
+        }
+        strip.innerHTML = slots.map((slot) => {
+          const match = state.subjects.find((s) => s.name.toLowerCase() === slot.subject.toLowerCase());
+          const actions = match
+            ? `<button data-quick-att="${match.id}" data-kind="present" class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700">+P</button>
+               <button data-quick-att="${match.id}" data-kind="miss" class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-bold hover:bg-rose-700">+B</button>`
+            : '';
+          return `<div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs shadow-sm">
+            <span class="font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(slot.time)}</span>
+            <span class="font-semibold">${escapeHtml(slot.subject)}</span>
+            ${actions}
+          </div>`;
+        }).join('');
+      }
+
+      document.getElementById('todayClassesStrip').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-quick-att]');
+        if (!btn) return;
+        const sub = state.subjects.find((s) => s.id === btn.dataset.quickAtt);
+        if (!sub) return;
+        if (btn.dataset.kind === 'present') { sub.attended += 1; sub.total += 1; showToast(`Marked present: ${sub.name}`); }
+        else { sub.total += 1; showToast(`Logged bunk: ${sub.name}`); }
+        renderAttendance();
+      });
 
       function renderAttendance() {
         saveStore('cp_subjects', state.subjects);
         saveStore('cp_target_att', state.targetAttendance);
+        renderTodayStrip();
 
         const list = document.getElementById('subjectsList');
         list.innerHTML = '';
+        let totalAtt = 0, totalCls = 0, safeCount = 0, dangerCount = 0, totalSafeBunks = 0;
 
-        let totalAtt = 0;
-        let totalCls = 0;
-        let safeCount = 0;
-        let dangerCount = 0;
-        let totalSafeBunks = 0;
-
-        if (state.subjects.length === 0) {
+        if (!state.subjects.length) {
           list.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 text-center">
             <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">No subjects added yet. Click "Add Subject" to start tracking!</p>
           </div>`;
@@ -743,26 +1007,15 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
           totalAtt += sub.attended;
           totalCls += sub.total;
           const info = calcAttendanceStats(sub.attended, sub.total, state.targetAttendance);
-          if (info.status === 'danger') {
-            dangerCount++;
-          } else {
-            safeCount++;
-            totalSafeBunks += info.safeBunks;
-          }
+          if (info.status === 'danger') dangerCount++;
+          else { safeCount++; totalSafeBunks += info.safeBunks; }
 
-          const badgeClass =
-            info.status === 'safe'
-              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-              : info.status === 'edge'
-              ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
-              : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300';
-
-          const barColor =
-            info.status === 'safe'
-              ? 'bg-emerald-500'
-              : info.status === 'edge'
-              ? 'bg-amber-500'
-              : 'bg-rose-500';
+          const badgeClass = info.status === 'safe'
+            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+            : info.status === 'edge'
+            ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+            : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300';
+          const barColor = info.status === 'safe' ? 'bg-emerald-500' : info.status === 'edge' ? 'bg-amber-500' : 'bg-rose-500';
 
           const card = document.createElement('div');
           card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm hover:border-indigo-300 dark:hover:border-indigo-700 transition';
@@ -797,7 +1050,6 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
         document.getElementById('kpiSafeCount').textContent = String(safeCount);
         document.getElementById('kpiDangerCount').textContent = String(dangerCount);
         document.getElementById('kpiTotalBunks').textContent = String(totalSafeBunks);
-
         renderAttendanceChart();
         if (window.lucide) lucide.createIcons();
       }
@@ -807,90 +1059,39 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
         if (!canvas || typeof Chart === 'undefined') return;
         const ctx = canvas.getContext('2d');
         const isDark = state.theme === 'dark';
-
         const labels = state.subjects.map((s) => (s.name.length > 14 ? s.name.slice(0, 14) + '…' : s.name));
         const values = state.subjects.map((s) => (s.total > 0 ? Number(((s.attended / s.total) * 100).toFixed(1)) : 100));
         const colors = values.map((v) => (v >= state.targetAttendance ? '#10b981' : '#f43f5e'));
-
-        if (attendanceChartInstance) {
-          attendanceChartInstance.destroy();
-        }
+        if (attendanceChartInstance) attendanceChartInstance.destroy();
         attendanceChartInstance = new Chart(ctx, {
           type: 'bar',
-          data: {
-            labels,
-            datasets: [
-              {
-                label: 'Attendance %',
-                data: values,
-                backgroundColor: colors,
-                borderRadius: 8,
-                maxBarThickness: 36
-              }
-            ]
-          },
+          data: { labels, datasets: [{ label: 'Attendance %', data: values, backgroundColor: colors, borderRadius: 8, maxBarThickness: 36 }] },
           options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  label: (c) => ` ${c.raw}% (Target: ${state.targetAttendance}%)`
-                }
-              }
-            },
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.raw}% (Target: ${state.targetAttendance}%)` } } },
             scales: {
-              y: {
-                beginAtZero: true,
-                max: 100,
-                ticks: { color: isDark ? '#94a3b8' : '#64748b', callback: (v) => v + '%' },
-                grid: { color: isDark ? '#1e293b' : '#f1f5f9' }
-              },
-              x: {
-                ticks: { color: isDark ? '#cbd5e1' : '#475569', font: { size: 11 } },
-                grid: { display: false }
-              }
+              y: { beginAtZero: true, max: 100, ticks: { color: isDark ? '#94a3b8' : '#64748b', callback: (v) => v + '%' }, grid: { color: isDark ? '#1e293b' : '#f1f5f9' } },
+              x: { ticks: { color: isDark ? '#cbd5e1' : '#475569', font: { size: 11 } }, grid: { display: false } }
             }
           }
         });
       }
 
-      // Event Delegation for Subjects List
       document.getElementById('subjectsList').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
-        const id = btn.dataset.id;
-        const action = btn.dataset.action;
-        const sub = state.subjects.find((s) => s.id === id);
+        const sub = state.subjects.find((s) => s.id === btn.dataset.id);
         if (!sub) return;
-
-        if (action === 'attend') {
-          sub.attended += 1;
-          sub.total += 1;
-          renderAttendance();
-          showToast(`Marked present for ${sub.name}`);
-        } else if (action === 'miss') {
-          sub.total += 1;
-          renderAttendance();
-          showToast(`Logged bunk for ${sub.name}`);
-        } else if (action === 'edit') {
-          openSubjectModal(sub);
-        } else if (action === 'delete') {
-          state.subjects = state.subjects.filter((s) => s.id !== id);
-          renderAttendance();
-          showToast(`Removed ${sub.name}`);
-        }
+        if (btn.dataset.action === 'attend') { sub.attended++; sub.total++; renderAttendance(); showToast(`Marked present for ${sub.name}`); }
+        else if (btn.dataset.action === 'miss') { sub.total++; renderAttendance(); showToast(`Logged bunk for ${sub.name}`); }
+        else if (btn.dataset.action === 'edit') openSubjectModal(sub);
+        else if (btn.dataset.action === 'delete') { state.subjects = state.subjects.filter((s) => s.id !== sub.id); renderAttendance(); showToast(`Removed ${sub.name}`); }
       });
 
       document.getElementById('targetAttendanceInput').addEventListener('input', (e) => {
         const v = Number(e.target.value);
-        if (v >= 50 && v <= 99) {
-          state.targetAttendance = v;
-          renderAttendance();
-        }
+        if (v >= 50 && v <= 99) { state.targetAttendance = v; renderAttendance(); }
       });
-
       document.getElementById('resetAttendanceDemoBtn').addEventListener('click', () => {
         state.subjects = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
         state.targetAttendance = 75;
@@ -899,7 +1100,6 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
         showToast('Demo subjects restored!');
       });
 
-      // Subject Modal
       const subjectModal = document.getElementById('subjectModal');
       function openSubjectModal(sub) {
         document.getElementById('subjectModalTitle').textContent = sub ? 'Edit Subject' : 'Add New Subject';
@@ -907,17 +1107,12 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
         document.getElementById('subNameInput').value = sub ? sub.name : '';
         document.getElementById('subAttendedInput').value = sub ? sub.attended : 10;
         document.getElementById('subTotalInput').value = sub ? sub.total : 12;
-        subjectModal.classList.remove('hidden');
-        subjectModal.classList.add('flex');
+        subjectModal.classList.remove('hidden'); subjectModal.classList.add('flex');
       }
-      function closeSubjectModal() {
-        subjectModal.classList.add('hidden');
-        subjectModal.classList.remove('flex');
-      }
+      function closeSubjectModal() { subjectModal.classList.add('hidden'); subjectModal.classList.remove('flex'); }
       document.getElementById('openAddSubjectBtn').addEventListener('click', () => openSubjectModal(null));
       document.getElementById('closeSubjectModalBtn').addEventListener('click', closeSubjectModal);
       document.getElementById('cancelSubjectModalBtn').addEventListener('click', closeSubjectModal);
-
       document.getElementById('subjectForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const id = document.getElementById('editSubjectId').value;
@@ -926,135 +1121,257 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
         let total = Math.max(0, parseInt(document.getElementById('subTotalInput').value, 10) || 0);
         if (attended > total) total = attended;
         if (!name) return;
-
         if (id) {
           const target = state.subjects.find((s) => s.id === id);
-          if (target) {
-            target.name = name;
-            target.attended = attended;
-            target.total = total;
-          }
+          if (target) { target.name = name; target.attended = attended; target.total = total; }
           showToast('Subject updated!');
         } else {
           state.subjects.push({ id: 'sub-' + Date.now(), name, attended, total });
           showToast('Subject added!');
         }
-        closeSubjectModal();
-        renderAttendance();
+        closeSubjectModal(); renderAttendance();
       });
 
-      // Shareable Bunk Card Modal
+      // Bunk Share Card
       const bunkCardModal = document.getElementById('bunkCardModal');
       function drawBunkShareCard() {
         const canvas = document.getElementById('bunkShareCanvas');
         const ctx = canvas.getContext('2d');
-        const W = canvas.width;
-        const H = canvas.height;
-
+        const W = canvas.width, H = canvas.height;
         const grad = ctx.createLinearGradient(0, 0, W, H);
-        grad.addColorStop(0, '#312e81');
-        grad.addColorStop(1, '#0f172a');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
+        grad.addColorStop(0, '#312e81'); grad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
 
-        let totalAtt = 0, totalCls = 0, totalSafe = 0, dangerNames = [];
+        let totalAtt = 0, totalCls = 0, totalSafe = 0, dangerCount = 0;
         state.subjects.forEach((s) => {
-          totalAtt += s.attended;
-          totalCls += s.total;
+          totalAtt += s.attended; totalCls += s.total;
           const info = calcAttendanceStats(s.attended, s.total, state.targetAttendance);
-          if (info.status === 'danger') dangerNames.push(s.name);
-          else totalSafe += info.safeBunks;
+          if (info.status === 'danger') dangerCount++; else totalSafe += info.safeBunks;
         });
         const overall = totalCls > 0 ? ((totalAtt / totalCls) * 100).toFixed(1) : '100.0';
 
-        ctx.fillStyle = '#a5b4fc';
-        ctx.font = 'bold 16px Inter, sans-serif';
-        ctx.fillText('CAMPUSPULSE • BUNK STATUS REPORT', 36, 48);
+        ctx.fillStyle = '#a5b4fc'; ctx.font = 'bold 16px Inter, sans-serif'; ctx.fillText('CAMPUSPULSE • BUNK STATUS REPORT', 36, 48);
+        ctx.fillStyle = '#ffffff'; ctx.font = '800 54px Inter, sans-serif'; ctx.fillText(`${overall}%`, 36, 122);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '600 18px Inter, sans-serif'; ctx.fillText(`Overall Attendance (Target: ${state.targetAttendance}%)`, 36, 155);
 
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '800 54px Inter, sans-serif';
-        ctx.fillText(`${overall}%`, 36, 122);
+        const vibe = dangerCount === 0 ? `CHILL MODE: ${totalSafe} safe bunks available!` : `ALERT: ${dangerCount} subject(s) in danger zone!`;
+        ctx.fillStyle = dangerCount === 0 ? '#065f46' : '#9f1239';
+        ctx.beginPath(); ctx.roundRect(36, 184, W - 72, 48, 12); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 17px Inter, sans-serif'; ctx.fillText(vibe, 54, 214);
 
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '600 18px Inter, sans-serif';
-        ctx.fillText(`Overall Attendance (Target: ${state.targetAttendance}%)`, 36, 155);
-
-        // Status pill
-        const vibe = dangerNames.length === 0
-          ? `CHILL MODE: ${totalSafe} safe bunks available!`
-          : `ALERT: ${dangerNames.length} subject(s) in danger zone!`;
-        ctx.fillStyle = dangerNames.length === 0 ? '#065f46' : '#9f1239';
-        ctx.beginPath();
-        ctx.roundRect(36, 184, W - 72, 48, 12);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 17px Inter, sans-serif';
-        ctx.fillText(vibe, 54, 214);
-
-        // Mini subject summary
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '500 14px Inter, sans-serif';
+        ctx.fillStyle = '#94a3b8'; ctx.font = '500 14px Inter, sans-serif';
         state.subjects.slice(0, 3).forEach((s, i) => {
           const p = s.total > 0 ? ((s.attended / s.total) * 100).toFixed(0) : 100;
           ctx.fillText(`• ${s.name.slice(0, 32)}: ${p}% (${s.attended}/${s.total})`, 36, 266 + i * 24);
         });
-
-        ctx.fillStyle = '#6366f1';
-        ctx.font = 'bold 13px Inter, sans-serif';
-        ctx.fillText('Track yours free on CampusPulse', 36, 342);
+        ctx.fillStyle = '#818cf8'; ctx.font = 'bold 13px Inter, sans-serif'; ctx.fillText('Track yours free on CampusPulse', 36, 342);
       }
-
       document.getElementById('shareBunkBtn').addEventListener('click', () => {
-        drawBunkShareCard();
-        bunkCardModal.classList.remove('hidden');
-        bunkCardModal.classList.add('flex');
+        drawBunkShareCard(); bunkCardModal.classList.remove('hidden'); bunkCardModal.classList.add('flex');
       });
       document.getElementById('closeBunkModalBtn').addEventListener('click', () => {
-        bunkCardModal.classList.add('hidden');
-        bunkCardModal.classList.remove('flex');
+        bunkCardModal.classList.add('hidden'); bunkCardModal.classList.remove('flex');
       });
       document.getElementById('downloadBunkPngBtn').addEventListener('click', () => {
-        const canvas = document.getElementById('bunkShareCanvas');
         const link = document.createElement('a');
         link.download = 'campuspulse-bunk-card.png';
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        showToast('Bunk Card PNG downloaded!');
+        link.href = document.getElementById('bunkShareCanvas').toDataURL('image/png');
+        link.click(); showToast('Bunk Card PNG downloaded!');
       });
       document.getElementById('copyBunkTextBtn').addEventListener('click', () => {
         const lines = state.subjects.map((s) => {
           const i = calcAttendanceStats(s.attended, s.total, state.targetAttendance);
           return `- ${s.name}: ${i.pct.toFixed(1)}% (${i.text})`;
         });
-        const msg = `My CampusPulse Attendance Status (Target ${state.targetAttendance}%):\n` + lines.join('\n');
-        copyText(msg, 'Bunk status copied for WhatsApp!');
+        copyText(`My CampusPulse Attendance Status (Target ${state.targetAttendance}%):\n` + lines.join('\n'), 'Bunk status copied!');
       });
 
-      // ==================== MODULE 2: CGPA PLANNER ====================
+      // ==================== MODULE 2: FOCUS TIMER, EXAMS & TIMETABLE ====================
+      const POMO_MODES = { focus: 25 * 60, short: 5 * 60, long: 15 * 60 };
+      function updatePomodoroUI() {
+        const mins = String(Math.floor(state.pomoRemaining / 60)).padStart(2, '0');
+        const secs = String(state.pomoRemaining % 60).padStart(2, '0');
+        document.getElementById('pomoTimeDisplay').textContent = `${mins}:${secs}`;
+        const pct = state.pomoDuration > 0 ? (state.pomoRemaining / state.pomoDuration) * 100 : 100;
+        document.getElementById('pomoProgressBar').style.width = `${pct}%`;
+        document.getElementById('pomodoroSessionsBadge').textContent = `${state.pomoSessions} Sessions Done`;
+        const btn = document.getElementById('pomoStartPauseBtn');
+        btn.innerHTML = state.pomoRunning
+          ? '<i data-lucide="pause" class="w-4 h-4"></i> Pause'
+          : '<i data-lucide="play" class="w-4 h-4"></i> Start Focus';
+        if (window.lucide) lucide.createIcons();
+      }
+      function stopPomodoro() {
+        if (state.pomoInterval) { clearInterval(state.pomoInterval); state.pomoInterval = null; }
+        state.pomoRunning = false;
+      }
+      document.querySelectorAll('.pomo-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopPomodoro();
+          state.pomoMode = btn.dataset.pomoMode;
+          state.pomoDuration = POMO_MODES[state.pomoMode];
+          state.pomoRemaining = state.pomoDuration;
+          document.querySelectorAll('.pomo-mode-btn').forEach((b) => {
+            const act = b.dataset.pomoMode === state.pomoMode;
+            b.className = act
+              ? 'pomo-mode-btn flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300'
+              : 'pomo-mode-btn flex-1 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400';
+          });
+          updatePomodoroUI();
+        });
+      });
+      document.getElementById('pomoStartPauseBtn').addEventListener('click', () => {
+        if (state.pomoRunning) {
+          stopPomodoro();
+          updatePomodoroUI();
+        } else {
+          state.pomoRunning = true;
+          updatePomodoroUI();
+          state.pomoInterval = setInterval(() => {
+            if (state.pomoRemaining > 0) {
+              state.pomoRemaining -= 1;
+              updatePomodoroUI();
+            } else {
+              stopPomodoro();
+              playChime();
+              if (state.pomoMode === 'focus') {
+                state.pomoSessions += 1;
+                saveStore('cp_pomo_sessions', state.pomoSessions);
+                showToast('Focus session complete! Take a short break 🎉');
+              } else {
+                showToast('Break over! Ready for next focus sprint.');
+              }
+              state.pomoRemaining = state.pomoDuration;
+              updatePomodoroUI();
+            }
+          }, 1000);
+        }
+      });
+      document.getElementById('pomoResetBtn').addEventListener('click', () => {
+        stopPomodoro();
+        state.pomoRemaining = state.pomoDuration;
+        updatePomodoroUI();
+      });
+
+      // Exams
+      function renderExams() {
+        saveStore('cp_exams', state.exams);
+        const container = document.getElementById('examsList');
+        const sorted = [...state.exams].sort((a, b) => a.date.localeCompare(b.date));
+        if (!sorted.length) {
+          container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No exams added yet. Add your next exam above!</p>`;
+          return;
+        }
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        container.innerHTML = sorted.map((ex) => {
+          const dt = new Date(ex.date + 'T00:00:00');
+          const diffDays = Math.ceil((dt - today) / (1000 * 60 * 60 * 24));
+          const badge = diffDays < 0
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Done</span>`
+            : diffDays === 0
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white">TODAY!</span>`
+            : diffDays <= 3
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">${diffDays}d left</span>`
+            : diffDays <= 10
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">${diffDays}d left</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">${diffDays}d left</span>`;
+          return `<div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <div class="min-w-0">
+              <p class="font-bold text-sm truncate">${escapeHtml(ex.title)}</p>
+              <p class="text-[11px] text-slate-500">${ex.date}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${badge}
+              <button data-del-exam="${ex.id}" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>`;
+        }).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+      document.getElementById('addExamForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('examTitleInput').value.trim();
+        const date = document.getElementById('examDateInput').value;
+        if (!title || !date) return;
+        state.exams.push({ id: 'ex-' + Date.now(), title, date });
+        document.getElementById('examTitleInput').value = '';
+        renderExams(); showToast('Exam added to countdown!');
+      });
+      document.getElementById('examsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-del-exam]');
+        if (!btn) return;
+        state.exams = state.exams.filter((x) => x.id !== btn.dataset.delExam);
+        renderExams();
+      });
+
+      // Weekly Timetable
+      function renderTimetable() {
+        saveStore('cp_timetable', state.timetable);
+        renderTodayStrip();
+        document.querySelectorAll('.tt-day-btn').forEach((btn) => {
+          const act = Number(btn.dataset.day) === state.selectedDay;
+          btn.className = act
+            ? 'tt-day-btn px-2.5 py-1 rounded-lg text-xs font-bold transition bg-indigo-600 text-white'
+            : 'tt-day-btn px-2.5 py-1 rounded-lg text-xs font-bold transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700';
+        });
+        const list = document.getElementById('timetableSlotsList');
+        const slots = state.timetable[state.selectedDay] || [];
+        if (!slots.length) {
+          list.innerHTML = `<p class="col-span-full text-xs text-slate-500 py-4 text-center">No classes added for this day yet.</p>`;
+          return;
+        }
+        list.innerHTML = slots.map((s) => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(s.time)}</p>
+              <p class="font-semibold text-sm truncate">${escapeHtml(s.subject)}</p>
+            </div>
+            <button data-del-slot="${s.id}" class="text-slate-400 hover:text-rose-500 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+        `).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+      document.getElementById('timetableDayTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-day]');
+        if (!btn) return;
+        state.selectedDay = Number(btn.dataset.day);
+        renderTimetable();
+      });
+      document.getElementById('addSlotForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const time = document.getElementById('slotTimeInput').value.trim();
+        const subject = document.getElementById('slotSubjectInput').value.trim();
+        if (!time || !subject) return;
+        if (!state.timetable[state.selectedDay]) state.timetable[state.selectedDay] = [];
+        state.timetable[state.selectedDay].push({ id: 'slot-' + Date.now(), time, subject });
+        document.getElementById('slotTimeInput').value = '';
+        document.getElementById('slotSubjectInput').value = '';
+        renderTimetable(); showToast('Class added to timetable!');
+      });
+      document.getElementById('timetableSlotsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-del-slot]');
+        if (!btn) return;
+        state.timetable[state.selectedDay] = (state.timetable[state.selectedDay] || []).filter((s) => s.id !== btn.dataset.delSlot);
+        renderTimetable();
+      });
+
+      // ==================== MODULE 3: CGPA PLANNER ====================
       function renderCgpa() {
         saveStore('cp_courses', state.courses);
         const container = document.getElementById('coursesContainer');
         container.innerHTML = '';
-
-        let semCredits = 0;
-        let semPoints = 0;
+        let semCredits = 0, semPoints = 0;
 
         state.courses.forEach((c) => {
           semCredits += Number(c.credits) || 0;
           semPoints += (Number(c.credits) || 0) * (Number(c.grade) || 0);
-
           const row = document.createElement('div');
           row.className = 'grid grid-cols-12 gap-2 items-center bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200/70 dark:border-slate-700/70';
-          const optionsHtml = GRADE_OPTIONS.map(
-            (g) => `<option value="${g.value}" ${Number(c.grade) === g.value ? 'selected' : ''}>${g.label}</option>`
-          ).join('');
-
+          const optionsHtml = GRADE_OPTIONS.map((g) => `<option value="${g.value}" ${Number(c.grade) === g.value ? 'selected' : ''}>${g.label}</option>`).join('');
           row.innerHTML = `
             <input data-course-id="${c.id}" data-field="name" type="text" value="${escapeHtml(c.name)}" placeholder="Course name" class="col-span-5 sm:col-span-6 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <input data-course-id="${c.id}" data-field="credits" type="number" min="1" max="10" value="${c.credits}" aria-label="Credits" class="col-span-2 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <select data-course-id="${c.id}" data-field="grade" aria-label="Grade" class="col-span-4 sm:col-span-3 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              ${optionsHtml}
-            </select>
+            <select data-course-id="${c.id}" data-field="grade" aria-label="Grade" class="col-span-4 sm:col-span-3 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">${optionsHtml}</select>
             <button data-remove-course="${c.id}" title="Remove course" class="col-span-1 flex justify-center text-slate-400 hover:text-rose-500 transition"><i data-lucide="x" class="w-4 h-4"></i></button>
           `;
           container.appendChild(row);
@@ -1070,109 +1387,72 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
         document.getElementById('sgpaDisplay').textContent = sgpa.toFixed(2);
         document.getElementById('cgpaDisplay').textContent = overallCgpa.toFixed(2);
 
-        // Target Simulator
         const targetCgpa = Math.min(10, Math.max(1, parseFloat(document.getElementById('targetCgpaInput').value) || 8.5));
         const nextCredits = Math.max(1, parseFloat(document.getElementById('nextSemCreditsInput').value) || 20);
         const reqSgpa = (targetCgpa * (totalCredits + nextCredits) - overallCgpa * totalCredits) / nextCredits;
-
         const resBox = document.getElementById('targetCgpaResult');
-        if (reqSgpa <= 0) {
-          resBox.innerHTML = `<span class="font-bold text-emerald-600 dark:text-emerald-400">Already achieved!</span> Your projected CGPA (${overallCgpa.toFixed(2)}) is already above ${targetCgpa.toFixed(2)}.`;
-        } else if (reqSgpa > 10) {
-          resBox.innerHTML = `<span class="font-bold text-rose-600 dark:text-rose-400">Tough in 1 semester:</span> You would need <strong>${reqSgpa.toFixed(2)} SGPA</strong> (above 10.0). Spread this target across 2 semesters instead!`;
-        } else {
-          resBox.innerHTML = `To reach <strong>${targetCgpa.toFixed(2)} CGPA</strong>, you need an SGPA of <span class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">${reqSgpa.toFixed(2)}</span> in your next ${nextCredits}-credit semester.`;
-        }
-
+        if (reqSgpa <= 0) resBox.innerHTML = `<span class="font-bold text-emerald-600 dark:text-emerald-400">Already achieved!</span> Your projected CGPA (${overallCgpa.toFixed(2)}) is above ${targetCgpa.toFixed(2)}.`;
+        else if (reqSgpa > 10) resBox.innerHTML = `<span class="font-bold text-rose-600 dark:text-rose-400">Tough in 1 semester:</span> You'd need <strong>${reqSgpa.toFixed(2)} SGPA</strong>. Spread this target over 2 semesters!`;
+        else resBox.innerHTML = `To reach <strong>${targetCgpa.toFixed(2)} CGPA</strong>, aim for <span class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">${reqSgpa.toFixed(2)} SGPA</span> next semester.`;
         if (window.lucide) lucide.createIcons();
       }
-
       document.getElementById('addCourseBtn').addEventListener('click', () => {
-        state.courses.push({ id: 'c-' + Date.now(), name: `Elective Course ${state.courses.length + 1}`, credits: 3, grade: 8 });
+        state.courses.push({ id: 'c-' + Date.now(), name: `Elective ${state.courses.length + 1}`, credits: 3, grade: 8 });
         renderCgpa();
       });
-
       document.getElementById('coursesContainer').addEventListener('input', (e) => {
-        const id = e.target.dataset.courseId;
-        const field = e.target.dataset.field;
-        if (!id || !field) return;
-        const c = state.courses.find((item) => item.id === id);
+        const c = state.courses.find((item) => item.id === e.target.dataset.courseId);
         if (!c) return;
-        if (field === 'name') c.name = e.target.value;
-        else if (field === 'credits') c.credits = Math.max(1, parseInt(e.target.value, 10) || 1);
-        else if (field === 'grade') c.grade = parseInt(e.target.value, 10) || 0;
+        const f = e.target.dataset.field;
+        if (f === 'name') c.name = e.target.value;
+        else if (f === 'credits') c.credits = Math.max(1, parseInt(e.target.value, 10) || 1);
+        else if (f === 'grade') c.grade = parseInt(e.target.value, 10) || 0;
         renderCgpa();
       });
-
       document.getElementById('coursesContainer').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-remove-course]');
         if (!btn) return;
-        const id = btn.dataset.removeCourse;
-        if (state.courses.length <= 1) {
-          showToast('Keep at least 1 course in the list.', 'error');
-          return;
-        }
-        state.courses = state.courses.filter((c) => c.id !== id);
+        if (state.courses.length <= 1) { showToast('Keep at least 1 course.', 'error'); return; }
+        state.courses = state.courses.filter((c) => c.id !== btn.dataset.removeCourse);
         renderCgpa();
       });
-
       ['prevCgpaInput', 'prevCreditsInput', 'targetCgpaInput', 'nextSemCreditsInput'].forEach((id) => {
         document.getElementById(id).addEventListener('input', renderCgpa);
       });
 
-      // ==================== MODULE 3: ATS RESUME ROASTER ====================
+      // ==================== MODULE 4: ATS RESUME ROASTER + LIVE AI ====================
       const STRONG_VERBS = ['built', 'engineered', 'designed', 'optimized', 'reduced', 'increased', 'architected', 'deployed', 'developed', 'automated', 'led', 'launched', 'implemented', 'scaled', 'improved', 'created'];
       const WEAK_PHRASES = ['worked on', 'helped', 'responsible for', 'did', 'made a', 'assisted with', 'familiar with'];
       const STOP_WORDS = new Set(['with', 'from', 'that', 'this', 'have', 'will', 'your', 'about', 'into', 'they', 'their', 'strong', 'experience', 'knowledge', 'skills', 'good', 'using', 'work', 'team', 'looking', 'role']);
 
       function setResumeMode(mode) {
         state.resumeMode = mode;
-        const pro = document.getElementById('modeProBtn');
-        const roast = document.getElementById('modeRoastBtn');
         const isPro = mode === 'pro';
-        pro.className = isPro
-          ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300'
-          : 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400';
-        roast.className = !isPro
-          ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-rose-600 shadow-sm text-white'
-          : 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400';
-        if (document.getElementById('resumeTextInput').value.trim()) {
-          analyzeResume();
-        }
+        document.getElementById('modeProBtn').className = isPro ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300' : 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400';
+        document.getElementById('modeRoastBtn').className = !isPro ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-rose-600 shadow-sm text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400';
+        if (document.getElementById('resumeTextInput').value.trim()) analyzeResume();
       }
       document.getElementById('modeProBtn').addEventListener('click', () => setResumeMode('pro'));
       document.getElementById('modeRoastBtn').addEventListener('click', () => setResumeMode('roast'));
-
       document.getElementById('loadSampleResumeBtn').addEventListener('click', () => {
         document.getElementById('resumeTextInput').value = SAMPLE_RESUME;
-        document.getElementById('jdTextInput').value = 'Looking for SWE Intern skilled in Python, React, Node.js, SQL, Docker, Git, and REST APIs.';
-        analyzeResume();
-        showToast('Sample resume loaded & analyzed!');
+        document.getElementById('jdTextInput').value = 'Python, React, Node.js, SQL, Docker, Git, REST APIs';
+        analyzeResume(); showToast('Sample resume loaded!');
       });
-
       document.getElementById('resumeFileInput').addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => {
-          document.getElementById('resumeTextInput').value = String(reader.result || '');
-          analyzeResume();
-          showToast(`Loaded ${file.name}`);
-        };
+        reader.onload = () => { document.getElementById('resumeTextInput').value = String(reader.result || ''); analyzeResume(); showToast(`Loaded ${file.name}`); };
         reader.readAsText(file);
       });
 
       function analyzeResume() {
         const text = document.getElementById('resumeTextInput').value.trim();
         const jd = document.getElementById('jdTextInput').value.trim();
-        if (!text) {
-          showToast('Please paste your resume text or load the sample first.', 'error');
-          return;
-        }
+        if (!text) { showToast('Paste your resume text first.', 'error'); return; }
         const lower = text.toLowerCase();
         const words = text.split(/\s+/).filter(Boolean).length;
-
-        // 1. Sections check
         const sections = [
           { name: 'Education', hit: /education|b\.?tech|university|college|cgpa/i.test(text) },
           { name: 'Skills', hit: /skills|languages|technologies|frameworks/i.test(text) },
@@ -1180,212 +1460,187 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
           { name: 'Links / Contact', hit: /@|github|linkedin|phone/i.test(text) }
         ];
         const secScore = Math.round((sections.filter((s) => s.hit).length / sections.length) * 100);
-
-        // 2. Action verbs
         const verbHits = STRONG_VERBS.filter((v) => new RegExp(`\\b${v}\\b`, 'i').test(lower)).length;
         const weakHits = WEAK_PHRASES.filter((w) => lower.includes(w));
         const verbScore = Math.min(100, Math.max(15, verbHits * 22 - weakHits.length * 12));
-
-        // 3. Metrics / quantification
         const metricMatches = text.match(/\b\d+(\.\d+)?(%|x|\+|k|ms|sec|users|students)?\b/gi) || [];
         const metricScore = Math.min(100, metricMatches.length * 16);
 
-        // 4. JD Keywords
-        let jdScore = 80;
-        let matchedKw = [];
-        let missingKw = [];
+        let jdScore = 80, matchedKw = [], missingKw = [];
         if (jd.length > 5) {
-          const jdTokens = Array.from(new Set(
-            jd.toLowerCase().replace(/[^a-z0-9+#.\s]/g, ' ').split(/\s+/)
-              .filter((w) => w.length >= 3 && !STOP_WORDS.has(w))
-          )).slice(0, 14);
-          jdTokens.forEach((kw) => {
-            if (lower.includes(kw)) matchedKw.push(kw);
-            else missingKw.push(kw);
-          });
+          const jdTokens = Array.from(new Set(jd.toLowerCase().replace(/[^a-z0-9+#.\s]/g, ' ').split(/\s+/).filter((w) => w.length >= 3 && !STOP_WORDS.has(w)))).slice(0, 14);
+          jdTokens.forEach((kw) => { if (lower.includes(kw)) matchedKw.push(kw); else missingKw.push(kw); });
           jdScore = jdTokens.length > 0 ? Math.round((matchedKw.length / jdTokens.length) * 100) : 80;
         }
-
         const totalScore = Math.round(secScore * 0.25 + verbScore * 0.25 + metricScore * 0.25 + jdScore * 0.25);
-
         document.getElementById('atsScoreValue').textContent = String(totalScore);
         const isRoast = state.resumeMode === 'roast';
-        const verdictEl = document.getElementById('atsVerdictTag');
+        document.getElementById('atsVerdictTag').textContent = totalScore >= 80
+          ? (isRoast ? '🔥 Okay fine, actually recruiter-ready. Still room to flex harder.' : '✅ Strong ATS match — ready for applications!')
+          : totalScore >= 60
+          ? (isRoast ? '😬 Mid resume alert. ATS might ghost you without stronger metrics.' : '⚡ Decent foundation — fix weak verbs & add numbers to hit 85+.')
+          : (isRoast ? '💀 Bro, did you write this 5 minutes before the placement deadline?' : '⚠️ Needs major upgrades before applying.');
 
-        if (totalScore >= 80) {
-          verdictEl.textContent = isRoast
-            ? '🔥 Okay fine, actually recruiter-ready. Still room to flex harder.'
-            : '✅ Strong ATS match — ready for applications!';
-        } else if (totalScore >= 60) {
-          verdictEl.textContent = isRoast
-            ? '😬 Mid resume alert. ATS will put you in the "maybe next life" folder.'
-            : '⚡ Decent foundation — fix weak verbs & add numbers to hit 85+.';
-        } else {
-          verdictEl.textContent = isRoast
-            ? '💀 Bro, did you write this 5 minutes before the placement deadline?'
-            : '⚠️ Needs major upgrades before applying.';
-        }
-
-        // Breakdown bars
         const bars = [
           { label: 'Section Completeness', val: secScore },
           { label: 'Strong Action Verbs', val: verbScore },
-          { label: 'Quantified Impact (Numbers)', val: metricScore },
-          { label: jd ? 'JD Keyword Match' : 'General Keyword Density', val: jdScore }
+          { label: 'Quantified Impact', val: metricScore },
+          { label: jd ? 'JD Keyword Match' : 'Keyword Density', val: jdScore }
         ];
         document.getElementById('atsBreakdownBars').innerHTML = bars.map((b) => {
           const color = b.val >= 75 ? 'bg-emerald-500' : b.val >= 50 ? 'bg-amber-500' : 'bg-rose-500';
-          return `
-            <div>
-              <div class="flex justify-between text-xs font-semibold mb-1">
-                <span>${b.label}</span><span>${b.val}%</span>
-              </div>
-              <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div class="h-full ${color} rounded-full transition-all duration-300" style="width:${b.val}%"></div>
-              </div>
-            </div>
-          `;
+          return `<div><div class="flex justify-between text-xs font-semibold mb-1"><span>${b.label}</span><span>${b.val}%</span></div><div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full ${color} rounded-full transition-all duration-300" style="width:${b.val}%"></div></div></div>`;
         }).join('');
 
-        // Feedback items
         const fb = [];
-        if (weakHits.length > 0) {
-          fb.push(isRoast
-            ? `🔥 Stop saying "${weakHits[0]}" — recruiters want builders, not spectators. Replace it with "Engineered" or "Architected".`
-            : `Replace weak phrase "${weakHits[0]}" with an ownership verb like "Engineered", "Built", or "Optimized".`
-          );
-        }
-        if (metricScore < 65) {
-          fb.push(isRoast
-            ? '📉 Zero flex detected! Add real numbers (e.g., "cut load time by 35%", "served 300+ students").'
-            : 'Add 2–3 quantified outcomes (%, latency, users, accuracy) to prove measurable impact.'
-          );
-        }
-        if (words < 120) {
-          fb.push(isRoast
-            ? `📄 Only ${words} words? That's a tweet, not a resume.`
-            : `Your resume is quite short (${words} words). Aim for 250–450 crisp words for a 1-page student resume.`
-          );
-        }
+        if (weakHits.length) fb.push(isRoast ? `🔥 Stop saying "${weakHits[0]}" — replace with "Engineered" or "Architected".` : `Replace weak phrase "${weakHits[0]}" with "Engineered", "Built", or "Optimized".`);
+        if (metricScore < 65) fb.push(isRoast ? '📉 Zero flex detected! Add real numbers (%, latency, users served).' : 'Add 2–3 quantified metrics (%, speedups, users) to prove impact.');
+        if (words < 120) fb.push(`Resume is short (${words} words) — aim for 250–450 crisp words.`);
         const missingSec = sections.filter((s) => !s.hit).map((s) => s.name);
-        if (missingSec.length > 0) {
-          fb.push(`Missing key section(s): ${missingSec.join(', ')}.`);
-        }
-        if (fb.length === 0) {
-          fb.push(isRoast
-            ? '👏 Rare W! Clean structure, solid verbs, and actual metrics.'
-            : 'Great structure, strong verbs, and clear quantified results!'
-          );
-        }
+        if (missingSec.length) fb.push(`Missing section(s): ${missingSec.join(', ')}.`);
+        if (!fb.length) fb.push('Clean structure, strong action verbs, and solid metrics!');
 
-        // Before vs After rewrite example
-        fb.push(`<div class="mt-2 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900 text-xs">
-          <p class="font-bold text-indigo-700 dark:text-indigo-300 mb-1">Before → After Bullet Upgrade:</p>
-          <p class="text-rose-600 dark:text-rose-400 line-through">Worked on a web app for students to track attendance.</p>
-          <p class="text-emerald-700 dark:text-emerald-300 font-semibold mt-0.5">Engineered a responsive attendance &amp; CGPA tracker using React &amp; LocalStorage, adopted by 250+ peers with sub-100ms load times.</p>
-        </div>`);
+        document.getElementById('atsFeedbackList').innerHTML = fb.map((item) => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs leading-relaxed">${item}</div>`).join('');
 
-        document.getElementById('atsFeedbackList').innerHTML = fb.map((item) =>
-          item.startsWith('<div')
-            ? item
-            : `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 text-xs leading-relaxed">${item}</div>`
-        ).join('');
-
-        // Keywords Box
         const kwBox = document.getElementById('atsKeywordsBox');
-        if (jd.length > 5 && (matchedKw.length + missingKw.length > 0)) {
+        if (jd.length > 5 && matchedKw.length + missingKw.length > 0) {
           kwBox.classList.remove('hidden');
           document.getElementById('atsKeywordPills').innerHTML = [
             ...matchedKw.map((k) => `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">✓ ${escapeHtml(k)}</span>`),
             ...missingKw.map((k) => `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">+ ${escapeHtml(k)}</span>`)
           ].join('');
-        } else {
-          kwBox.classList.add('hidden');
-        }
+        } else kwBox.classList.add('hidden');
       }
-
       document.getElementById('analyzeResumeBtn').addEventListener('click', analyzeResume);
+
+      // Live Gemini AI Deep Resume Critique & Rewrites
+      document.getElementById('aiDeepResumeBtn').addEventListener('click', async () => {
+        const text = document.getElementById('resumeTextInput').value.trim();
+        const jd = document.getElementById('jdTextInput').value.trim();
+        if (!text) { showToast('Paste your resume text first.', 'error'); return; }
+        analyzeResume();
+        const box = document.getElementById('aiResumeBox');
+        const content = document.getElementById('aiResumeContent');
+        box.classList.remove('hidden');
+        content.innerHTML = '<span class="text-indigo-500 font-semibold">Analyzing with live Gemini AI...</span>';
+
+        const tone = state.resumeMode === 'roast'
+          ? 'Give a funny, savage Brutal Roast first (2 lines), then give 3 concrete Before -> After bullet rewrites from their actual resume.'
+          : 'Give a crisp, professional recruiter review (2 lines), then give 3 concrete Before -> After bullet rewrites from their actual resume.';
+
+        try {
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              prompt: `${tone}\n\nTarget JD: ${jd || 'Software Engineering / Tech Intern'}\n\nResume:\n${text.slice(0, 1800)}`,
+              context: 'Mode: ATS Resume Reviewer',
+              stream: true
+            })
+          });
+          if (res.ok && res.body) {
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder();
+            let full = '';
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              full += decoder.decode(value, { stream: true });
+              content.innerHTML = renderMarkdownSafe(full);
+            }
+            if (full.trim()) return;
+          }
+          content.textContent = 'Live AI unavailable offline — use the Instant ATS Scan breakdown above, or deploy on Vercel with GEMINI_API_KEY!';
+        } catch (e) {
+          content.textContent = 'Live AI unavailable offline — use the Instant ATS Scan breakdown above!';
+        }
+      });
+
       document.getElementById('copyRoastBtn').addEventListener('click', () => {
         const score = document.getElementById('atsScoreValue').textContent;
         const verdict = document.getElementById('atsVerdictTag').textContent;
         copyText(`CampusPulse ATS Score: ${score}/100\n${verdict}`, 'ATS result copied!');
       });
 
-      // ==================== MODULE 4: NOTES TO QUIZ & FLASHCARDS ====================
+      // ==================== MODULE 5: NOTES TO QUIZ + LIVE AI ====================
       function switchStudySubtab(view) {
         state.studySubtab = view;
-        document.querySelectorAll('.study-view').forEach((el) => {
-          el.classList.toggle('hidden', el.id !== `studyView-${view}`);
-        });
+        document.querySelectorAll('.study-view').forEach((el) => el.classList.toggle('hidden', el.id !== `studyView-${view}`));
         document.querySelectorAll('.study-subtab').forEach((btn) => {
-          const active = btn.dataset.studyView === view;
-          btn.className = active
-            ? 'study-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300'
-            : 'study-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400';
+          const act = btn.dataset.studyView === view;
+          btn.className = act ? 'study-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300' : 'study-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400';
         });
       }
+      document.querySelectorAll('.study-subtab').forEach((btn) => btn.addEventListener('click', () => switchStudySubtab(btn.dataset.studyView)));
 
-      document.querySelectorAll('.study-subtab').forEach((btn) => {
-        btn.addEventListener('click', () => switchStudySubtab(btn.dataset.studyView));
-      });
-
-      function generateStudyPack() {
-        const raw = document.getElementById('studyNotesInput').value.trim();
-        if (!raw) {
-          showToast('Paste some notes or click a sample topic first!', 'error');
-          return;
-        }
-        const lines = raw.split(/\n+/).map((l) => l.trim()).filter((l) => l.length > 10);
-        const items = lines.map((line, idx) => {
-          const colonIdx = line.indexOf(':');
-          if (colonIdx > 1 && colonIdx < 55) {
-            return {
-              term: line.slice(0, colonIdx).replace(/^[-•*]\s*/, '').trim(),
-              def: line.slice(colonIdx + 1).trim()
-            };
-          }
-          const words = line.split(/\s+/);
-          return {
-            term: `Key Concept #${idx + 1}: ${words.slice(0, 4).join(' ')}…`,
-            def: line
-          };
-        });
-
-        // Cheat Sheet
+      function applyStudyPack(items, customQuiz) {
         state.studyPack.bullets = items;
         document.getElementById('cheatSheetList').innerHTML = items.map((it) => `
           <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
             <span class="font-bold text-indigo-600 dark:text-indigo-400">${escapeHtml(it.term)}:</span>
             <span class="ml-1">${escapeHtml(it.def)}</span>
-          </li>
-        `).join('');
-
-        // Flashcards
+          </li>`).join('');
         state.studyPack.cards = items;
-        state.cardIndex = 0;
-        state.masteredCards = {};
+        state.cardIndex = 0; state.masteredCards = {};
         renderFlashcard();
 
-        // MCQ Quiz
-        state.studyPack.quiz = items.slice(0, 6).map((it, idx) => {
-          const distractors = items
-            .filter((_, i) => i !== idx)
-            .map((x) => x.def)
-            .slice(0, 3);
-          while (distractors.length < 3) {
-            distractors.push(`An unrelated concept not defined by ${it.term}.`);
-          }
+        state.studyPack.quiz = customQuiz || items.slice(0, 6).map((it, idx) => {
+          const distractors = items.filter((_, i) => i !== idx).map((x) => x.def).slice(0, 3);
+          while (distractors.length < 3) distractors.push(`An unrelated concept not defined by ${it.term}.`);
           const options = [it.def, ...distractors].sort(() => Math.random() - 0.5);
-          return {
-            id: idx,
-            question: `Which statement accurately describes "${it.term}"?`,
-            options,
-            answer: it.def
-          };
+          return { id: idx, question: `Which statement accurately describes "${it.term}"?`, options, answer: it.def };
         });
         state.quizAnswers = {};
         renderQuiz();
       }
+
+      function generateStudyPack() {
+        const raw = document.getElementById('studyNotesInput').value.trim();
+        if (!raw) { showToast('Paste some notes first!', 'error'); return; }
+        const lines = raw.split(/\n+/).map((l) => l.trim()).filter((l) => l.length > 10);
+        const items = lines.map((line, idx) => {
+          const colonIdx = line.indexOf(':');
+          if (colonIdx > 1 && colonIdx < 55) return { term: line.slice(0, colonIdx).replace(/^[-•*]\s*/, '').trim(), def: line.slice(colonIdx + 1).trim() };
+          const words = line.split(/\s+/);
+          return { term: `Key Concept #${idx + 1}: ${words.slice(0, 4).join(' ')}…`, def: line };
+        });
+        applyStudyPack(items, null);
+      }
+
+      // Live Gemini AI Smart Study Pack
+      document.getElementById('aiStudyPackBtn').addEventListener('click', async () => {
+        const raw = document.getElementById('studyNotesInput').value.trim();
+        if (!raw) { showToast('Paste some notes first!', 'error'); return; }
+        const btn = document.getElementById('aiStudyPackBtn');
+        const orig = btn.innerHTML;
+        btn.disabled = true;
+        btn.textContent = 'Generating AI Pack...';
+        try {
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: raw.slice(0, 2000), mode: 'quiz', stream: false })
+          });
+          const data = await res.json();
+          if (res.ok && data && Array.isArray(data.items) && data.items.length) {
+            const quiz = Array.isArray(data.quiz) && data.quiz.length
+              ? data.quiz.map((q, i) => ({ id: i, question: q.question, options: q.options, answer: q.answer }))
+              : null;
+            applyStudyPack(data.items, quiz);
+            showToast('AI Smart Revision Pack ready! ✨');
+          } else {
+            generateStudyPack();
+            showToast('Generated using instant local engine.');
+          }
+        } catch (e) {
+          generateStudyPack();
+          showToast('Generated using instant local engine.');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = orig;
+          if (window.lucide) lucide.createIcons();
+        }
+      });
 
       function renderFlashcard() {
         const cards = state.studyPack.cards;
@@ -1395,46 +1650,20 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
         document.getElementById('flashcardFrontText').textContent = card.term;
         document.getElementById('flashcardBackText').textContent = card.def;
         document.getElementById('flashcardCounter').textContent = `Card ${state.cardIndex + 1} of ${cards.length}`;
-        const masteredCount = Object.keys(state.masteredCards).length;
-        document.getElementById('flashcardMastery').textContent = `Mastered: ${masteredCount} / ${cards.length}`;
+        document.getElementById('flashcardMastery').textContent = `Mastered: ${Object.keys(state.masteredCards).length} / ${cards.length}`;
       }
-
-      document.getElementById('flashcardBox').addEventListener('click', () => {
-        document.getElementById('flashcardInner').classList.toggle('is-flipped');
-      });
-      document.getElementById('prevCardBtn').addEventListener('click', () => {
-        const len = state.studyPack.cards.length;
-        if (!len) return;
-        state.cardIndex = (state.cardIndex - 1 + len) % len;
-        renderFlashcard();
-      });
-      document.getElementById('nextCardBtn').addEventListener('click', () => {
-        const len = state.studyPack.cards.length;
-        if (!len) return;
-        state.cardIndex = (state.cardIndex + 1) % len;
-        renderFlashcard();
-      });
-      document.getElementById('markMasteredBtn').addEventListener('click', () => {
-        const len = state.studyPack.cards.length;
-        if (!len) return;
-        state.masteredCards[state.cardIndex] = true;
-        showToast('Marked as mastered!');
-        state.cardIndex = (state.cardIndex + 1) % len;
-        renderFlashcard();
-      });
+      document.getElementById('flashcardBox').addEventListener('click', () => document.getElementById('flashcardInner').classList.toggle('is-flipped'));
+      document.getElementById('prevCardBtn').addEventListener('click', () => { const l = state.studyPack.cards.length; if (l) { state.cardIndex = (state.cardIndex - 1 + l) % l; renderFlashcard(); } });
+      document.getElementById('nextCardBtn').addEventListener('click', () => { const l = state.studyPack.cards.length; if (l) { state.cardIndex = (state.cardIndex + 1) % l; renderFlashcard(); } });
+      document.getElementById('markMasteredBtn').addEventListener('click', () => { const l = state.studyPack.cards.length; if (l) { state.masteredCards[state.cardIndex] = true; showToast('Marked as mastered!'); state.cardIndex = (state.cardIndex + 1) % l; renderFlashcard(); } });
 
       function renderQuiz() {
         const container = document.getElementById('quizQuestionsContainer');
         const quiz = state.studyPack.quiz;
-        let correct = 0;
-        let answered = 0;
-
+        let correct = 0, answered = 0;
         container.innerHTML = quiz.map((q) => {
           const picked = state.quizAnswers[q.id];
-          if (picked !== undefined) {
-            answered++;
-            if (picked === q.answer) correct++;
-          }
+          if (picked !== undefined) { answered++; if (picked === q.answer) correct++; }
           const optsHtml = q.options.map((opt, oi) => {
             let cls = 'border-slate-200 dark:border-slate-700 hover:border-indigo-400 bg-slate-50 dark:bg-slate-800/60';
             if (picked !== undefined) {
@@ -1443,206 +1672,147 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
             }
             return `<button data-qid="${q.id}" data-opt-idx="${oi}" class="quiz-opt w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition ${cls}">${escapeHtml(opt)}</button>`;
           }).join('');
-          return `
-            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5">
-              <p class="font-bold text-sm">Q${q.id + 1}. ${escapeHtml(q.question)}</p>
-              <div class="space-y-2">${optsHtml}</div>
-            </div>
-          `;
+          return `<div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5"><p class="font-bold text-sm">Q${q.id + 1}. ${escapeHtml(q.question)}</p><div class="space-y-2">${optsHtml}</div></div>`;
         }).join('');
-
         document.getElementById('quizScoreText').textContent = `Score: ${correct} / ${quiz.length} (${answered} answered)`;
       }
-
       document.getElementById('quizQuestionsContainer').addEventListener('click', (e) => {
         const btn = e.target.closest('button.quiz-opt');
         if (!btn) return;
-        const qid = Number(btn.dataset.qid);
-        const oi = Number(btn.dataset.optIdx);
+        const qid = Number(btn.dataset.qid), oi = Number(btn.dataset.optIdx);
         const q = state.studyPack.quiz.find((x) => x.id === qid);
         if (!q || state.quizAnswers[qid] !== undefined) return;
-        state.quizAnswers[qid] = q.options[oi];
-        renderQuiz();
+        state.quizAnswers[qid] = q.options[oi]; renderQuiz();
       });
-
-      document.getElementById('restartQuizBtn').addEventListener('click', () => {
-        state.quizAnswers = {};
-        renderQuiz();
-        showToast('Quiz reset!');
-      });
-
-      document.getElementById('shareQuizScoreBtn').addEventListener('click', () => {
-        const scoreLine = document.getElementById('quizScoreText').textContent;
-        copyText(`I just took a revision quiz on CampusPulse! ${scoreLine} — Can you beat my score?`, 'Quiz score copied!');
-      });
-
-      document.getElementById('copyCheatSheetBtn').addEventListener('click', () => {
-        const text = state.studyPack.bullets.map((b) => `• ${b.term}: ${b.def}`).join('\n');
-        copyText(text, 'Cheat sheet copied!');
-      });
-
-      document.getElementById('generateStudyPackBtn').addEventListener('click', () => {
-        generateStudyPack();
-        showToast('Revision pack generated!');
-      });
-
+      document.getElementById('restartQuizBtn').addEventListener('click', () => { state.quizAnswers = {}; renderQuiz(); showToast('Quiz reset!'); });
+      document.getElementById('shareQuizScoreBtn').addEventListener('click', () => copyText(`I scored ${document.getElementById('quizScoreText').textContent} on CampusPulse!`, 'Quiz score copied!'));
+      document.getElementById('copyCheatSheetBtn').addEventListener('click', () => copyText(state.studyPack.bullets.map((b) => `• ${b.term}: ${b.def}`).join('\n'), 'Cheat sheet copied!'));
+      document.getElementById('generateStudyPackBtn').addEventListener('click', () => { generateStudyPack(); showToast('Instant pack ready!'); });
       document.querySelectorAll('.sample-note-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const key = btn.dataset.sampleNote;
-          document.getElementById('studyNotesInput').value = SAMPLE_NOTES[key] || '';
-          generateStudyPack();
-          showToast('Sample topic loaded!');
-        });
+        btn.addEventListener('click', () => { document.getElementById('studyNotesInput').value = SAMPLE_NOTES[btn.dataset.sampleNote] || ''; generateStudyPack(); showToast('Sample topic loaded!'); });
       });
 
-      // ==================== MODULE 5: CAMPUSAI DOUBT ASSISTANT ====================
+      // ==================== MODULE 6: BACKUP / RESTORE & FOOTER ====================
+      const backupModal = document.getElementById('backupModal');
+      function openBackupModal() { backupModal.classList.remove('hidden'); backupModal.classList.add('flex'); }
+      function closeBackupModal() { backupModal.classList.add('hidden'); backupModal.classList.remove('flex'); }
+      document.getElementById('openBackupModalBtn').addEventListener('click', openBackupModal);
+      document.getElementById('footerBackupBtn').addEventListener('click', openBackupModal);
+      document.getElementById('closeBackupModalBtn').addEventListener('click', closeBackupModal);
+      document.getElementById('footerShareSiteBtn').addEventListener('click', () => {
+        copyText(`Check out CampusPulse — free student hub for Safe Bunks, Timetable, Exam Countdown, CGPA, ATS Resume Roaster & Live AI: ${window.location.href}`, 'Website link copied for WhatsApp!');
+      });
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const dump = {
+          targetAttendance: state.targetAttendance,
+          subjects: state.subjects,
+          courses: state.courses,
+          timetable: state.timetable,
+          exams: state.exams,
+          pomoSessions: state.pomoSessions
+        };
+        const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'campuspulse-backup.json'; a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON downloaded!');
+      });
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (Array.isArray(parsed.subjects)) state.subjects = parsed.subjects;
+            if (Array.isArray(parsed.courses)) state.courses = parsed.courses;
+            if (parsed.timetable && typeof parsed.timetable === 'object') state.timetable = parsed.timetable;
+            if (Array.isArray(parsed.exams)) state.exams = parsed.exams;
+            if (typeof parsed.targetAttendance === 'number') state.targetAttendance = parsed.targetAttendance;
+            if (typeof parsed.pomoSessions === 'number') state.pomoSessions = parsed.pomoSessions;
+            document.getElementById('targetAttendanceInput').value = state.targetAttendance;
+            renderAttendance(); renderTimetable(); renderExams(); renderCgpa(); updatePomodoroUI();
+            closeBackupModal(); showToast('Backup restored successfully! 🎉');
+          } catch (err) { showToast('Invalid backup JSON file.', 'error'); }
+        };
+        reader.readAsText(file);
+      });
+
+      // ==================== MODULE 7: CAMPUSAI (STREAMING + MARKDOWN + VOICE) ====================
       const aiDrawer = document.getElementById('aiDrawer');
       const floatingAiBtn = document.getElementById('floatingAiBtn');
       const aiMessages = document.getElementById('aiMessages');
 
-      function openAiDrawer() {
-        aiDrawer.classList.remove('hidden');
-        floatingAiBtn.classList.add('hidden');
-        document.getElementById('aiChatInput').focus();
-      }
-      function closeAiDrawer() {
-        aiDrawer.classList.add('hidden');
-        floatingAiBtn.classList.remove('hidden');
-      }
-
+      function openAiDrawer() { aiDrawer.classList.remove('hidden'); floatingAiBtn.classList.add('hidden'); document.getElementById('aiChatInput').focus(); }
+      function closeAiDrawer() { aiDrawer.classList.add('hidden'); floatingAiBtn.classList.remove('hidden'); }
       floatingAiBtn.addEventListener('click', openAiDrawer);
       document.getElementById('openAiTopBtn').addEventListener('click', openAiDrawer);
       document.getElementById('closeAiDrawerBtn').addEventListener('click', closeAiDrawer);
-
       document.getElementById('clearAiChatBtn').addEventListener('click', () => {
+        state.aiHistory = [];
         aiMessages.innerHTML = '';
-        appendAiMessage('ai', 'Chat cleared! Ask me anything about CampusPulse (attendance, CGPA, ATS resume) or any study topic — works 100% free with zero API key.');
+        appendAiMessage('ai', 'Chat cleared! Ask me anything about CampusPulse, coding, exams, or study doubts.');
       });
 
-      function appendAiMessage(role, text) {
+      function appendAiMessage(role, text, isMarkdown) {
         const wrap = document.createElement('div');
         wrap.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
         const bubble = document.createElement('div');
         bubble.className = role === 'user'
           ? 'max-w-[85%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-indigo-600 text-white text-xs sm:text-sm leading-relaxed'
-          : 'max-w-[88%] px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm leading-relaxed whitespace-pre-line';
-        bubble.textContent = text;
+          : 'ai-md max-w-[90%] px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm leading-relaxed';
+        if (isMarkdown) bubble.innerHTML = renderMarkdownSafe(text);
+        else bubble.textContent = text;
         wrap.appendChild(bubble);
         aiMessages.appendChild(wrap);
         aiMessages.scrollTop = aiMessages.scrollHeight;
         return bubble;
       }
 
-      const STUDY_KB = [
-        { keys: ['big-o', 'big o', 'time complexity', 'asymptotic'], ans: 'Big-O measures how runtime grows with input size n:\n• O(1): Constant (array index / hash lookup)\n• O(log n): Halving each step (Binary Search)\n• O(n): Single scan (Linear Search)\n• O(n log n): Divide & conquer sort (Merge / Quick avg)\n• O(n²): Nested loops (Bubble / Selection Sort)\nRule: Always drop constants and lower-order terms.' },
-        { keys: ['deadlock', 'coffman', 'banker'], ans: 'A Deadlock happens when processes block each other forever waiting for resources. All 4 Coffman conditions must hold:\n1. Mutual Exclusion\n2. Hold & Wait\n3. No Preemption\n4. Circular Wait\nBreak any one condition (or use Banker\'s Algorithm) to prevent deadlocks.' },
-        { keys: ['recursion', 'dynamic programming', 'memoization', 'tabulation', 'dp '], ans: 'Recursion solves a problem by breaking it into smaller subproblems until hitting a Base Case.\nDynamic Programming (DP) speeds up recursion when subproblems overlap:\n• Memoization (Top-Down): Cache recursive results.\n• Tabulation (Bottom-Up): Fill a table iteratively.' },
-        { keys: ['dbms', 'normalization', 'acid', '1nf', '2nf', '3nf', 'bcnf'], ans: 'DBMS Quick Essentials:\n• ACID: Atomicity (all/nothing), Consistency (valid state), Isolation (safe concurrency), Durability (survives crash).\n• Normalization: 1NF (atomic values), 2NF (no partial dependency), 3NF (no transitive dependency), BCNF (every determinant is a candidate key).' },
-        { keys: ['tcp', 'udp', 'osi', 'http', 'https', 'dns', 'network'], ans: 'Computer Networks Quick Guide:\n• TCP: Connection-oriented, reliable, ordered delivery (HTTP, SSH).\n• UDP: Connectionless, faster, no guarantee (Video calls, Gaming, DNS).\n• OSI 7 Layers: Physical → Data Link → Network → Transport → Session → Presentation → Application.' },
-        { keys: ['oop', 'oops', 'polymorphism', 'inheritance', 'encapsulation', 'abstraction'], ans: '4 Pillars of OOP:\n1. Encapsulation: Bundling data + methods and hiding internal state.\n2. Abstraction: Exposing only essential features, hiding complexity.\n3. Inheritance: Reusing and extending behavior from a parent class.\n4. Polymorphism: Same interface, different behavior (overloading/overriding).' },
-        { keys: ['stack', 'queue', 'linked list', 'binary tree', 'bst', 'bfs', 'dfs', 'dijkstra'], ans: 'Core Data Structures & Graph Search:\n• Stack: LIFO (undo, recursion call stack). Queue: FIFO (scheduling, BFS).\n• BST: Left < Root < Right — O(log n) avg search.\n• BFS uses a Queue (shortest path in unweighted graphs); DFS uses a Stack/Recursion; Dijkstra finds shortest path with non-negative weights.' },
-        { keys: ['thermodynamics', 'entropy', 'carnot'], ans: 'Thermodynamics Recap:\n• 0th Law: Defines thermal equilibrium & temperature.\n• 1st Law: dQ = dU + dW (energy conservation).\n• 2nd Law: Entropy of an isolated system never decreases.\n• Carnot Efficiency: η = 1 - (T_cold / T_hot) with temperatures in Kelvin.' },
-        { keys: ['derivative', 'integration', 'calculus', 'eigenvalue', 'matrix', 'bayes', 'probability'], ans: 'Engineering Math Quick Formulas:\n• Power Rule: d/dx (x^n) = n·x^(n-1); ∫ x^n dx = x^(n+1)/(n+1) + C.\n• Eigenvalues: Solve det(A - λI) = 0.\n• Bayes Theorem: P(A|B) = [P(B|A) · P(A)] / P(B).' },
-        { keys: ['exam', 'study', 'focus', 'revise', 'pomodoro', 'procrastinat'], ans: 'High-Retention Exam Strategy:\n1. Paste notes into the "Notes to Quiz" tab to build a Cheat Sheet.\n2. Study in 25-min Pomodoro sprints (5-min break).\n3. Use Active Recall (Flip Flashcards) instead of passive re-reading.\n4. Finish with the MCQ Quiz to spot weak concepts fast.' }
-      ];
+      // Copy code button delegation inside AI messages
+      aiMessages.addEventListener('click', (e) => {
+        const btn = e.target.closest('button.copy-code-btn');
+        if (!btn) return;
+        const pre = btn.closest('div').nextElementSibling;
+        if (pre) copyText(pre.textContent || '', 'Code copied!');
+      });
+
+      // Voice Input via Web Speech API
+      const voiceBtn = document.getElementById('voiceMicBtn');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      if (SpeechRec) {
+        recognition = new SpeechRec();
+        recognition.lang = 'en-IN';
+        recognition.interimResults = false;
+        recognition.onresult = (event) => {
+          const transcript = event.results[0] && event.results[0][0] ? event.results[0][0].transcript : '';
+          if (transcript) {
+            document.getElementById('aiChatInput').value = transcript;
+            handleAiSubmit(transcript);
+          }
+        };
+        recognition.onend = () => {
+          voiceBtn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
+        };
+      }
+      voiceBtn.addEventListener('click', () => {
+        if (!recognition) { showToast('Voice input not supported in this browser.', 'error'); return; }
+        try {
+          voiceBtn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
+          recognition.start();
+          showToast('Listening... speak your doubt!');
+        } catch (e) {}
+      });
 
       function instantLocalReply(prompt) {
         const q = prompt.toLowerCase().trim();
-
-        // 0. Identity & Greetings
-        if (/^(hi|hello|hey|hii|namaste)\b/.test(q)) {
-          return 'Hey! I am CampusAI, your built-in CampusPulse assistant. Ask me about your attendance, CGPA, ATS resume, or any study doubt!';
-        }
-        if (q.includes('your name') || q.includes('who are you') || q.includes('your nae')) {
-          return 'I am CampusAI — the built-in AI study and website assistant for CampusPulse! Ask me anything about your subjects, exams, coding, or how to use this site.';
-        }
-
-        // 1. Live inspection of user's website state
-        if (q.includes('danger') || q.includes('my attendance') || q.includes('status') || q.includes('which subject')) {
+        if (/^(hi|hello|hey|hii|namaste)\b/.test(q)) return 'Hey! I am **CampusAI**, your CampusPulse study & website assistant. Ask me anything!';
+        if (q.includes('danger') || q.includes('my attendance')) {
           const danger = state.subjects.filter((s) => calcAttendanceStats(s.attended, s.total, state.targetAttendance).status === 'danger');
-          if (danger.length === 0) {
-            return `Good news! All ${state.subjects.length} of your subjects are currently at or above your ${state.targetAttendance}% target. You're completely safe!`;
-          }
-          const lines = danger.map((s) => {
-            const info = calcAttendanceStats(s.attended, s.total, state.targetAttendance);
-            return `• ${s.name}: ${info.pct.toFixed(1)}% → ${info.text}`;
-          });
-          return `You have ${danger.length} subject(s) below ${state.targetAttendance}%:\n${lines.join('\n')}`;
-        }
-
-        // 2. Website feature help
-        if (q.includes('safe bunk') || q.includes('formula') || q.includes('bunk')) {
-          return `Safe Bunk Math (Target T%):\n• Above T%: Safe Bunks = floor((Attended - T×Total) / T).\n• Below T%: Classes Needed = ceil((T×Total - Attended) / (1 - T)).\nTap +Present or +Bunk on any card to update live, or click "Share Bunk Card" for a WhatsApp-ready PNG!`;
-        }
-        if (q.includes('cgpa') || q.includes('sgpa') || q.includes('grade')) {
-          const sgpa = document.getElementById('sgpaDisplay').textContent;
-          const cgpa = document.getElementById('cgpaDisplay').textContent;
-          return `Your current SGPA is ${sgpa} and projected CGPA is ${cgpa}.\nFormula: SGPA = Sum(Credits × Grade Points) / Total Credits. Adjust Dream CGPA in the CGPA Planner tab to simulate next semester's exact target.`;
-        }
-        if (/\bats\b/.test(q) || q.includes('resume') || q.includes('roast')) {
-          const score = document.getElementById('atsScoreValue').textContent;
-          return `Current ATS Score on screen: ${score}/100.\nTo hit 90+:\n1. Start bullets with ownership verbs (Engineered, Built, Optimized).\n2. Quantify impact (%, latency, users).\n3. Match exact keywords from the Job Description.\n4. Try Brutal Roast Mode in the ATS tab for instant callouts!`;
-        }
-        if (q.includes('save') || q.includes('login') || q.includes('privacy') || q.includes('how to use') || q.includes('website') || q.includes('feature')) {
-          return `CampusPulse needs zero login and zero API keys!\n• Attendance Tab: Track subjects & download a shareable Bunk Card.\n• CGPA Planner: Compute SGPA & simulate target CGPA.\n• ATS Roaster: Scan resumes against JDs in Pro or Brutal Roast mode.\n• Notes to Quiz: Turn notes into Cheat Sheets, Flashcards & MCQs.\nEverything auto-saves privately in your browser.`;
-        }
-
-        // 3. Safe math calculator
-        const mathCandidate = q.replace(/^(calculate|solve|what is|eval)\s+/i, '').trim();
-        if (/^[0-9+\-*/().^\s]+$/.test(mathCandidate) && /[0-9]/.test(mathCandidate)) {
-          try {
-            const safeExpr = mathCandidate.replace(/\^/g, '**');
-            const ans = Function('"use strict";return (' + safeExpr + ')')();
-            if (typeof ans === 'number' && Number.isFinite(ans)) {
-              return `Calculation: ${mathCandidate} = ${Number(ans.toFixed(6))}`;
-            }
-          } catch (e) { /* fall through */ }
-        }
-
-        // 4. Built-in Study Knowledge Base
-        for (const item of STUDY_KB) {
-          if (item.keys.some((k) => q.includes(k))) {
-            return item.ans;
-          }
-        }
-
-        // 5. Search user's currently loaded Study Notes
-        if (state.studyPack.bullets.length > 0) {
-          const tokens = q.replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter((w) => w.length >= 4);
-          for (const b of state.studyPack.bullets) {
-            const hay = (b.term + ' ' + b.def).toLowerCase();
-            if (tokens.some((t) => hay.includes(t))) {
-              return `From your active Study Notes:\n• ${b.term}: ${b.def}`;
-            }
-          }
-        }
-
-        return null;
-      }
-
-      async function lookupFreeStudySummary(query) {
-        const cleaned = query
-          .replace(/^(what is|what are|who is|who invented|explain|define|tell me about|how does|meaning of)\s+/i, '')
-          .replace(/[?!.]+$/g, '')
-          .trim();
-        if (!cleaned) return null;
-        try {
-          const searchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(cleaned)}&limit=1&namespace=0&format=json&origin=*`;
-          const sRes = await fetch(searchUrl);
-          if (!sRes.ok) return null;
-          const sData = await sRes.json();
-          const title = sData && sData[1] && sData[1][0];
-          if (!title) return null;
-
-          const sumRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
-          if (!sumRes.ok) return null;
-          const sumData = await sumRes.json();
-          if (sumData && sumData.extract) {
-            const shortExtract = sumData.extract.split(/(?<=[.!?])\s+/).slice(0, 3).join(' ');
-            return `${sumData.title}:\n${shortExtract}`;
-          }
-        } catch (e) {
-          return null;
+          if (!danger.length) return `All ${state.subjects.length} subjects are safe (above ${state.targetAttendance}%)!`;
+          return `Subjects below ${state.targetAttendance}%:\n` + danger.map((s) => `- **${s.name}**: ${calcAttendanceStats(s.attended, s.total, state.targetAttendance).text}`).join('\n');
         }
         return null;
       }
@@ -1650,45 +1820,30 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
       async function handleAiSubmit(prompt) {
         const clean = prompt.trim();
         if (!clean) return;
-        appendAiMessage('user', clean);
+        appendAiMessage('user', clean, false);
+        const bubble = appendAiMessage('ai', 'Thinking...', false);
 
-        const thinkingBubble = appendAiMessage('ai', 'Thinking...');
-        let liveError = '';
-
-        // 1. Try live Vercel serverless Gemini endpoint (/api/chat)
         try {
           const subjectSummary = state.subjects.map((s) => {
             const info = calcAttendanceStats(s.attended, s.total, state.targetAttendance);
             return `${s.name}: ${s.attended}/${s.total} (${info.pct.toFixed(1)}%, ${info.text})`;
           }).join('; ');
-
-          const context = [
-            `App: CampusPulse (Attendance & Safe Bunk Tracker, CGPA Planner, ATS Resume Roaster, Notes-to-Quiz Studio).`,
-            `Target Attendance: ${state.targetAttendance}%.`,
-            `Subjects: ${subjectSummary || 'None'}.`,
-            `Current SGPA: ${document.getElementById('sgpaDisplay').textContent}, Projected CGPA: ${document.getElementById('cgpaDisplay').textContent}.`,
-            `Current ATS Score: ${document.getElementById('atsScoreValue').textContent}/100.`
-          ].join(' ');
+          const examSummary = state.exams.map((ex) => `${ex.title} on ${ex.date}`).join(', ');
+          const context = `Target Attendance: ${state.targetAttendance}%. Subjects: ${subjectSummary || 'None'}. SGPA: ${document.getElementById('sgpaDisplay').textContent}, CGPA: ${document.getElementById('cgpaDisplay').textContent}. Upcoming Exams: ${examSummary || 'None'}. Pomodoro Sessions Done: ${state.pomoSessions}.`;
 
           const res = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              prompt: clean,
-              context,
-              history: state.aiHistory.slice(-6),
-              stream: true
-            })
+            body: JSON.stringify({ prompt: clean, context, history: state.aiHistory.slice(-6), stream: true })
           });
 
           if (res.ok && res.body) {
-            const contentType = res.headers.get('content-type') || '';
-            if (contentType.includes('application/json')) {
+            const ct = res.headers.get('content-type') || '';
+            if (ct.includes('application/json')) {
               const data = await res.json().catch(() => ({}));
               if (data && data.reply) {
-                state.aiHistory.push({ role: 'user', text: clean });
-                state.aiHistory.push({ role: 'model', text: data.reply });
-                thinkingBubble.textContent = data.reply;
+                state.aiHistory.push({ role: 'user', text: clean }, { role: 'model', text: data.reply });
+                bubble.innerHTML = renderMarkdownSafe(data.reply);
                 return;
               }
             } else {
@@ -1700,81 +1855,55 @@ Carnot Engine: An idealized reversible heat engine whose maximum efficiency is 1
                 if (done) break;
                 fullReply += decoder.decode(value, { stream: true });
                 if (fullReply) {
-                  thinkingBubble.textContent = fullReply;
+                  bubble.innerHTML = renderMarkdownSafe(fullReply);
                   aiMessages.scrollTop = aiMessages.scrollHeight;
                 }
               }
               if (fullReply.trim()) {
-                state.aiHistory.push({ role: 'user', text: clean });
-                state.aiHistory.push({ role: 'model', text: fullReply.trim() });
+                state.aiHistory.push({ role: 'user', text: clean }, { role: 'model', text: fullReply.trim() });
                 return;
               }
             }
           }
-          const errData = await res.json().catch(() => ({}));
-          liveError = errData.details || errData.error || `HTTP ${res.status}`;
-        } catch (err) {
-          liveError = err.message || 'Network error';
-        }
+        } catch (e) {}
 
-        // 2. Fallback to built-in instant engine + surface exact live error so owner can see why
         const local = instantLocalReply(clean);
-        if (local) {
-          thinkingBubble.textContent = local + (liveError ? `\n\n[Live AI status: ${liveError}]` : '');
-          return;
-        }
-        thinkingBubble.textContent = `⚠️ Live Gemini AI couldn't connect (${liveError}).\n\nCheck Vercel Settings → Environment Variables → GEMINI_API_KEY (make sure it's a valid Gemini API key from aistudio.google.com/apikey) and Redeploy.`;
+        bubble.innerHTML = renderMarkdownSafe(local || 'Live AI works once deployed on Vercel with `GEMINI_API_KEY`. Try *"Check my danger subjects"* offline!');
       }
 
       document.getElementById('aiChatForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const input = document.getElementById('aiChatInput');
-        const val = input.value;
-        input.value = '';
+        const val = input.value; input.value = '';
         handleAiSubmit(val);
       });
-
-      document.querySelectorAll('.ai-chip').forEach((chip) => {
-        chip.addEventListener('click', () => handleAiSubmit(chip.dataset.aiPrompt));
-      });
-
-      // ---------- UTILS ----------
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
+      document.querySelectorAll('.ai-chip').forEach((chip) => chip.addEventListener('click', () => handleAiSubmit(chip.dataset.aiPrompt)));
 
       // ---------- INIT ----------
       function init() {
         applyTheme();
         document.getElementById('targetAttendanceInput').value = state.targetAttendance;
-
-
         renderAttendance();
+        renderTimetable();
+        renderExams();
         renderCgpa();
+        updatePomodoroUI();
 
-        // Pre-populate Notes-to-Quiz with DSA sample so tab opens rich
         document.getElementById('studyNotesInput').value = SAMPLE_NOTES.dsa;
         generateStudyPack();
-
-        // Pre-populate Resume tab with sample so it's immediately testable
         document.getElementById('resumeTextInput').value = SAMPLE_RESUME;
         document.getElementById('jdTextInput').value = 'Python, React, Node.js, SQL, Docker, Git, REST APIs';
         analyzeResume();
 
-        // Welcome message in AI drawer
-        appendAiMessage('ai', 'Hey! I am CampusAI 👋 Ask me anything about this website (like checking your danger subjects or CGPA math) or any study doubt (DSA, OS, DBMS, Physics, Math, or any textbook concept) — 100% free, no API key needed!');
-
+        appendAiMessage('ai', 'Hey! I am **CampusAI** 👋 Ask me anything about CampusPulse, coding (with copyable code blocks), exam prep, or use the **Mic** button to speak your doubt!', true);
         switchTab('attendance');
         if (window.lucide) lucide.createIcons();
       }
-
       window.addEventListener('DOMContentLoaded', init);
     })();
   </script>
+  <!-- Vercel Web Analytics -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
